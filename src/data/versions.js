@@ -1,7 +1,7 @@
 export const stableVersions = [
   {
-    version: '2.8.8',
-    date: '2026.11.06',
+    version: '2.8.9',
+    date: '2026.11.28',
     supported: true,
   },
   {

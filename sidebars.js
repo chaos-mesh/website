@@ -54,7 +54,12 @@ module.exports = {
         {
           type: 'category',
           label: 'Chaos Dashboard',
-          items: ['access-dashboard', 'expose-dashboard-with-ingress', 'persistence-dashboard'],
+          items: [
+            'access-dashboard',
+            'expose-dashboard-with-ingress',
+            'expose-dashboard-with-httproute',
+            'persistence-dashboard',
+          ],
         },
       ],
     },

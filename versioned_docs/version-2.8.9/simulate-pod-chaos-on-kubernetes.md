@@ -130,6 +130,8 @@ Before create experiments using Chaos Dashboard, ensure the following:
    kubectl apply -f ./container-kill.yaml
    ```
 
+In Chaos Mesh 2.8.9 and later, you can also target a restartable init container (a native sidecar). Set `spec.action` to `container-kill` and list the init container by name in `spec.containerNames`. The container must have `restartPolicy: Always` in the Pod's `spec.initContainers`.
+
 ### Field description
 
 The following table describes the fields in the YAML configuration file.

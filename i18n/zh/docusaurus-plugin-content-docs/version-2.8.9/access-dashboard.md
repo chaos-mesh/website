@@ -33,3 +33,4 @@ chaos-dashboard   NodePort   10.43.196.70   <none>        2333:31643/TCP   13m
 
 - 生成 token 并登录：[管理用户权限](./manage-user-permissions.md)。
 - 将 Dashboard 暴露到集群之外：[使用 Ingress 暴露 Chaos Dashboard](./expose-dashboard-with-ingress.md)。
+- 通过 [HTTPRoute](./expose-dashboard-with-httproute.md) 将 Dashboard 暴露到集群之外。

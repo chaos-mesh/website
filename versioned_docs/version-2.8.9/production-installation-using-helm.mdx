@@ -109,6 +109,8 @@ As the daemons of different container runtimes listen on different socket paths,
   </TabItem>
 </Tabs>
 
+From Chaos Mesh 2.8.9, the chart pulls images from `cr.chaos-mesh.dev` by default. To pull directly from GitHub Container Registry, add `--set images.registry=ghcr.io` to your Helm install or upgrade command.
+
 :::info
 
 To install a specific version of Chaos Mesh, add the `--version x.y.z` parameter after `helm install`. For example, `helm install chaos-mesh chaos-mesh/chaos-mesh -n=chaos-mesh --version 2.1.0`.

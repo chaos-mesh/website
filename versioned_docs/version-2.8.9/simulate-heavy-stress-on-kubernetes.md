@@ -78,10 +78,11 @@ The fields in the YAML configuration file are described in the following table:
 
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
-| workers | int | Specifies the number of threads that apply memory stress |  | No | `1` |
-| size | string | Specifies the memory size to be occupied or a percentage of the total memory size. The final sum of the occupied memory size is `size`. |  | No | `256MB / 25%` |
-| options | string array | Passes extra arguments to memStress. Use `--time` to set how long memory usage takes to grow linearly to `size`. |  | No | `["--time", "10m"]` |
-| oomScoreAdj | int | Specifies the [oom_score_adj](https://man7.org/linux/man-pages/man5/proc.5.html) of the stress process. |  | No | `-1000` |
+| workers | int | Number of workers that allocate memory. |  | Yes | `4` |
+| size | string | Total memory to allocate across all workers. Use a positive size without spaces, or a whole-number percentage of total memory between 1% and 100%. |  | Yes, unless you set `--size` in `options` | `256MB` or `25%` |
+| time | string | Available in Chaos Mesh 2.8.9 and later. Time to grow memory usage linearly to `size`. The workers then hold that memory until the experiment ends. | Allocate immediately | No | `10s` |
+| options | string array | Extra memStress arguments. An argument in `options` takes precedence over the corresponding field. |  | No | `["--time", "10s"]` |
+| oomScoreAdj | int | Adjusts how likely the Linux out-of-memory killer is to select memStress. Use a value between `-1000` and `1000`. Higher values make memStress more likely to be killed. | `0` uses the inherited adjustment | No | `-1000` |
 
 :::info
 

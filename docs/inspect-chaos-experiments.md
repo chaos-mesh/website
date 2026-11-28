@@ -32,6 +32,10 @@ You can check the running steps of chaos experiments on any of the following pag
 
 :::
 
+In Chaos Mesh 2.8.9 and later, the Dashboard's **Events** page shows the newest events first. Click a sortable column heading to change the sort order. Use the controls below the table to change pages or the number of rows per page.
+
+API clients can use `GET /api/events/page?page=1&sort=created_at&order=desc`. Follow `next_page` until it is `null`. Add `include_total=true` to request the event and page counts. To filter by more than one value for `namespace`, `name`, `kind`, or `object_id`, repeat the parameter.
+
 ## Check results using the `kubectl` command
 
 To confirm the results of chaos experiments, use the following `kubectl describe` command to check the `Status` and `Events` of experiment objects.

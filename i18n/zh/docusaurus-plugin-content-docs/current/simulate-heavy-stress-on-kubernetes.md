@@ -78,10 +78,11 @@ Chaos Mesh 提供的 StressChaos 实验类型可用于模拟容器内压力的�
 
 | 参数 | 类型 | 说明 | 默认值 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- | --- |
-| workers | int | 指定施加内存压力的线程个数 |  | 否 | `1` |
-| size | string | 指定分配内存的大小或是占总内存的百分比，分配内存的总和为 `size` |  | 否 | `256MB`/`25%` |
-| options | 字符串数组 | 向 memStress 传递额外参数。用 `--time` 指定内存用量线性增长到 `size` 所需的时间 |  | 否 | `["--time", "10m"]` |
-| oomScoreAdj | int | 指定占用内存压力进程的 [oom_score_adj](https://man7.org/linux/man-pages/man5/proc.5.html) |  | 否 | `-1000` |
+| workers | int | 分配内存的 worker 数量。 |  | 是 | `4` |
+| size | string | 所有 worker 分配的内存总量。填写不带空格的正数容量，或 1% 到 100% 之间的总内存整数百分比。 |  | 是，但也可通过 `options` 中的 `--size` 指定 | `256MB` 或 `25%` |
+| time | string | 从 Chaos Mesh 2.8.9 开始支持。内存用量线性增长至 `size` 所需的时间。达到目标后，worker 会占用这些内存直到实验结束。 | 立即分配 | 否 | `10s` |
+| options | 字符串数组 | 传递给 memStress 的额外参数。若某个参数也有对应的字段，以 `options` 中的值为准。 |  | 否 | `["--time", "10s"]` |
+| oomScoreAdj | int | 调整 Linux 内存不足时终止 memStress 进程的可能性。取值范围为 `-1000` 到 `1000`。值越大，memStress 越容易被终止。 | `0` 表示沿用继承的值 | 否 | `-1000` |
 
 :::info
 

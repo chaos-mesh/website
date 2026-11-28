@@ -32,6 +32,10 @@ title: 检查实验结果
 
 :::
 
+从 Chaos Mesh 2.8.9 开始，Dashboard 的 **Events** 页面默认按时间从新到旧显示事件。点击支持排序的列标题可以改变排序方式。使用表格下方的控件翻页或调整每页行数。
+
+API 客户端可以调用 `GET /api/events/page?page=1&sort=created_at&order=desc`，再按 `next_page` 继续请求，直到该字段为 `null`。如需事件总数和总页数，添加 `include_total=true`。当 `namespace`、`name`、`kind` 或 `object_id` 有多个筛选值时，可以重复传入同名参数。
+
 ## 通过 `kubectl` 检查实验结果
 
 可以使用 `kubectl describe` 命令查看此混沌实验对象的 `Status` 和 `Events`，从而确定实验结果。

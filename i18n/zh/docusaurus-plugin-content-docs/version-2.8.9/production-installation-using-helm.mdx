@@ -109,6 +109,8 @@ kubectl create ns chaos-mesh
   </TabItem>
 </Tabs>
 
+从 Chaos Mesh 2.8.9 开始，Chart 默认从 `cr.chaos-mesh.dev` 拉取镜像。如需直接从 GitHub Container Registry 拉取，请在 Helm 安装或升级命令中添加 `--set images.registry=ghcr.io`。
+
 :::info
 
 如需安装特定版本的 Chaos Mesh，请在 `helm install` 后添加 `--version x.y.z` 参数，如 `helm install chaos-mesh chaos-mesh/chaos-mesh -n=chaos-mesh --version 2.1.0`。

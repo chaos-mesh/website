@@ -33,3 +33,4 @@ On single-node setups where the node listens on the host (for example k3s), `htt
 
 - Generate a token and sign in: [Manage User Permissions](./manage-user-permissions.md).
 - Expose the Dashboard outside the cluster: [Expose Dashboard with Ingress](./expose-dashboard-with-ingress.md).
+- Expose the Dashboard through [Gateway API HTTPRoute](./expose-dashboard-with-httproute.md).

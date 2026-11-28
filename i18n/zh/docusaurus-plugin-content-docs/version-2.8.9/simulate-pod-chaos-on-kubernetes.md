@@ -136,6 +136,8 @@ Chaos Mesh 可以向任一 Pod 注入 PodChaos，无论其 Pod 是否绑定至 D
    kubectl apply -f ./container-kill.yaml
    ```
 
+从 Chaos Mesh 2.8.9 开始，你也可以将可重启的 init 容器（原生边车容器）作为目标。将 `spec.action` 设为 `container-kill`，并在 `spec.containerNames` 中填写该 init 容器的名称。目标容器必须在 Pod 的 `spec.initContainers` 中设置 `restartPolicy: Always`。
+
 ### 字段说明
 
 下表介绍以上 YAML 配置文件中的字段。
