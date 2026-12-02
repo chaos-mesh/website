@@ -5,11 +5,25 @@ title: Chaos Mesh 简介
 
 本篇文档描述 Chaos Mesh 的概念、使用场景、核心优势及架构概览。
 
-## 简介
-
 Chaos Mesh 是一个开源的云原生混沌工程平台，提供丰富的故障模拟类型，具有强大的故障场景编排能力，方便用户在开发、测试及生产环境中模拟现实场景中可能出现的各类异常，帮助用户发现系统的潜在问题。为降低混沌工程的使用门槛，Chaos Mesh 提供了完善的可视化操作，用户可以方便地在 Web UI 界面上设计自己的混沌场景，并监控混沌实验的运行状态。
 
-## Chaos Mesh 的核心优势
+## Chaos Mesh 入门系列视频
+
+这组短视频面向初学者，帮你快速了解 Chaos Mesh 的功能。你会看到如何用 YAML 定义故障实验，用 `kubectl` 在 Kubernetes 中运行实验，并观察故障对应用的影响。[在 YouTube 上观看系列视频](https://www.youtube.com/playlist?list=PLFG3KRnzSMYE)。
+
+<iframe
+  title="Chaos Mesh 入门系列视频播放列表"
+  width="560"
+  height="315"
+  style={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', border: 0 }}
+  src="https://www.youtube.com/embed/videoseries?si=BveEXPPWOdlVueZ3&list=PLFG3KRnzSMYE"
+  loading="lazy"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allowFullScreen
+/>
+
+## 核心优势
 
 Chaos Mesh 作为业内领先的混沌测试平台，具备以下核心优势：
 

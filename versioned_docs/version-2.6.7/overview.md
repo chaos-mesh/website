@@ -5,11 +5,25 @@ title: Chaos Mesh Overview
 
 This document describes the concepts, use cases, core strengths, and the architecture of Chaos Mesh.
 
-## Chaos Mesh Overview
-
 Chaos Mesh is an open-source, cloud-native Chaos Engineering platform. It offers various fault simulation types and provides a powerful ability to orchestrate fault scenarios.
 
 Using Chaos Mesh, you can conveniently simulate the various abnormalities that might occur in the development, testing, and production environments, and find potential problems in the system. To lower the barrier to entry for Chaos Engineering, Chaos Mesh provides an intuitive visualization interface. You can easily design your Chaos scenarios on the Web UI and monitor the status of your Chaos experiments.
+
+## Chaos Mesh Introduction Series
+
+If you're new to Chaos Mesh, these short videos give you a quick look at what it can do. See how to define a fault experiment in YAML, run it in Kubernetes with `kubectl`, and observe how your application responds. [Watch the series on YouTube](https://www.youtube.com/playlist?list=PLFG3KRnzSMYE).
+
+<iframe
+  title="Chaos Mesh Introduction Series playlist"
+  width="560"
+  height="315"
+  style={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', border: 0 }}
+  src="https://www.youtube.com/embed/videoseries?si=BveEXPPWOdlVueZ3&list=PLFG3KRnzSMYE"
+  loading="lazy"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allowFullScreen
+/>
 
 ## Core strengths
 
