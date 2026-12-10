@@ -22,7 +22,7 @@ function Feature({ imgUrl, title, description, className, imageWidth }) {
           </div>
         ) : (
           <img
-            className="scroll-to-display tw:lg:absolute tw:lg:right-6 tw:lg:-bottom-12 tw:max-lg:w-[40%] tw:lg:h-48 tw:max-lg:mb-6"
+            className="scroll-to-display tw:lg:absolute tw:lg:right-6 tw:lg:bottom-0 tw:lg:h-40 tw:lg:w-auto tw:lg:max-w-[45%] tw:object-contain tw:max-lg:w-[40%] tw:max-lg:mb-6"
             src={useBaseUrl(imgUrl)}
           />
         )}
