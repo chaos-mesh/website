@@ -24,7 +24,7 @@ If the `STATUS` of your actual output is not `Running`, then execute the followi
 
 ```sh
 # Take the chaos-controller as an example
-kubectl describe po -n chaos-mesh chaos-controller-manager-7b8c86cc9-44dzf
+kubectl describe po -n chaos-mesh <pod-name>
 ```
 
 :::
