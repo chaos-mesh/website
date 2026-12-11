@@ -23,8 +23,9 @@ If your actual output is similar to the expected output, then Chaos Mesh has bee
 If the `STATUS` of your actual output is not `Running`, then execute the following command to check the Pod details, and troubleshoot issues according to the error information.
 
 ```sh
-# Take the chaos-controller as an example
-kubectl describe po -n chaos-mesh chaos-controller-manager-7b8c86cc9-44dzf
+# Replace <pod-name> with the name of the Pod whose STATUS is not Running,
+# as shown in the NAME column of the output above
+kubectl describe po -n chaos-mesh <pod-name>
 ```
 
 :::
