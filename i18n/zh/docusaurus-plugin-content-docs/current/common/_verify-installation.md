@@ -24,7 +24,7 @@ chaos-dns-server-546675d89d-qkjqq          1/1     Running   0          17m
 
 ```bash
 # 以 chaos-controller 为例
-kubectl describe po -n chaos-mesh chaos-controller-manager-7b8c86cc9-44dzf
+kubectl describe po -n chaos-mesh <pod-name>
 ```
 
 :::

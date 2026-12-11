@@ -23,8 +23,9 @@ chaos-dns-server-546675d89d-qkjqq          1/1     Running   0          17m
 如果实际输出的 `STATUS` 状态不是 `Running`，则可以运行以下命令查看 Pod 的详细信息，然后依据错误提示排查并解决问题。
 
 ```bash
-# 以 chaos-controller 为例
-kubectl describe po -n chaos-mesh chaos-controller-manager-7b8c86cc9-44dzf
+# 将 <pod-name> 替换为 STATUS 不是 Running 的 Pod 名称，
+# 即上方输出中 NAME 列的值
+kubectl describe po -n chaos-mesh <pod-name>
 ```
 
 :::
