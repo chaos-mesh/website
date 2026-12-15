@@ -6,7 +6,7 @@ title: 定义调度规则
 
 本文档主要介绍如何在 Chaos Mesh 中创建定时任务，从而在固定的时间（或根据固定的时间间隔）自动新建混沌实验。
 
-在 Kubernetes 中，Chaos Mesh 使用 `Schedule` 对象来描述定时任务。如果要定时运行整个工作流，参见[定时运行工作流](schedule-a-workflow.md)。
+在 Kubernetes 中，Chaos Mesh 使用 `Schedule` 对象来描述定时任务。如果要定时运行整个工作流，参见[定时运行工作流](./schedule-a-workflow.md)。
 
 :::info
 

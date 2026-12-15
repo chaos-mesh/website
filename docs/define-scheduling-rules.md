@@ -6,7 +6,7 @@ title: Define Scheduling Rules
 
 This document describes how to use Chaos Mesh to create a scheduled task, which can automatically create Chaos experiments at a fixed time (or at a fixed time interval).
 
-In Kubernetes, Chaos Mesh uses `Schedule` to describe scheduled tasks. To run an entire workflow on a schedule, see [Schedule a Workflow](schedule-a-workflow.md).
+In Kubernetes, Chaos Mesh uses `Schedule` to describe scheduled tasks. To run an entire workflow on a schedule, see [Schedule a Workflow](./schedule-a-workflow.md).
 
 :::info
 

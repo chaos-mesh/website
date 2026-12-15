@@ -46,8 +46,8 @@ module.exports = {
           items: [
             'create-chaos-mesh-workflow',
             'run-serial-or-parallel-experiments',
-            'define-workflow-scheduling-rules',
-            'send-http-request-on-workflow',
+            'schedule-a-workflow',
+            'send-http-requests-in-a-workflow',
             'check-workflow-status',
             'status-check-in-workflow',
           ],

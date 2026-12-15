@@ -1,5 +1,4 @@
 ---
-id: send-http-request-on-workflow
 title: Send HTTP Requests in a Workflow
 ---
 
