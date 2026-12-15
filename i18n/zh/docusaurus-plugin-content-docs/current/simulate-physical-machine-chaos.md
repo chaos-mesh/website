@@ -31,32 +31,68 @@ PhysicalMachineChaos 用于在物理机或虚拟机中模拟网络、磁盘、�
 
 ## 运行 Chaosd Server
 
-在使用 Chaos Mesh 创建 PhysicalMachineChaos 混沌实验前，你需要在待注入故障的所有物理机或虚拟机中部署服务模式的 Chaosd。部署 Chaosd 后运行 Chaosd Server 的方式如下：
+在每台目标机器上[下载并部署 Chaosd](chaosd-overview.md#下载和部署)。Helm Chart 默认启用 Chaos Controller Manager 与 Chaosd 之间的双向 TLS（`controllerManager.chaosdSecurityMode: true`）。
 
-1. 部署 Chaosd 后，生成 TLS 证书，并创建 `PhysicalMachine`：
+### 启用双向 TLS 并启动 Chaosd
 
-   - 有关部署的具体方法，请参考 [Chaosd 的下载和部署](chaosd-overview.md#下载和部署)。
-   - 完成部署后，在运行 Chaosd Server **前**，需要先生成 TLS 证书，并在 Kubernetes 集群内创建 `PhysicalMachine`。有关 TLS 证书的生成方式，请参考 [Chaosctl 为 Chaosd 生成证书](chaosctl-tool.md)。
+在目标机器上新建一个目录，进入该目录并生成私钥和证书签名请求（CSR）。将私钥 `chaosd.key` 留在目标机器上，只把 `chaosd.csr` 发给集群管理员。
 
-2. 运行 Chaosd：
+```bash
+umask 077
+openssl req -new -newkey rsa:2048 -nodes -keyout chaosd.key -out chaosd.csr \
+  -subj "/CN=chaosd.chaos-mesh.org"
+```
 
-   - 使用 Chaosctl 生成了 TLS 证书文件后，可以运行以下命令，启动服务模式的 Chaosd：
+集群管理员在可信的工作站上，使用 `chaos-mesh-chaosd-client-certs` Secret 中的 CA 证书和私钥签发服务端证书。请将两条 `kubectl` 命令中 `-n` 的值改为 Chaos Mesh 所在的命名空间。即使通过 IP 地址连接，Chaos Controller Manager 也会校验服务端证书中的 DNS 名称 `chaosd.chaos-mesh.org`。
 
-     ```bash
-     chaosd server --https-port 31768 --CA=/etc/chaosd/pki/ca.crt --cert=/etc/chaosd/pki/chaosd.crt --key=/etc/chaosd/pki/chaosd.key
-     ```
+```bash
+kubectl -n chaos-mesh get secret chaos-mesh-chaosd-client-certs \
+  -o go-template='{{index .data "ca.crt" | base64decode}}' > ca.crt
 
-     :::info
+cat > chaosd.ext <<'EOF'
+subjectAltName = DNS:chaosd.chaos-mesh.org
+extendedKeyUsage = serverAuth
+EOF
 
-     使用 Chaosctl 生成的 TLS 证书文件的保存路径为 Chaosctl 的默认输出路径。如果在生成证书时手动指定了其他路径，请手动将命令中的路径替换为对应的文件路径。
+kubectl -n chaos-mesh get secret chaos-mesh-chaosd-client-certs \
+  -o go-template='{{index .data "ca.key" | base64decode}}' |
+  openssl x509 -req -in chaosd.csr -CA ca.crt -CAkey /dev/stdin \
+    -CAcreateserial -days 365 -extfile chaosd.ext -out chaosd.crt
+```
 
-     :::
+将 `ca.crt` 和 `chaosd.crt` 传回目标机器。不要将 CA 私钥或控制器的客户端凭据复制到目标机器上。在存放这两个证书和 `chaosd.key` 的目录中启动 Chaosd。
 
-   - 如果没有通过 Chaosctl 配置 TLS 证书，可以运行以下命令，启动服务模式的 Chaosd。但考虑到集群的安全性，**不推荐**使用这个方式：
+```bash
+chaosd server --https-port 31768 --CA ca.crt --cert chaosd.crt --key chaosd.key
+```
 
-     ```bash
-     chaosd server --port 31767
-     ```
+如果 Secret 中的 CA 发生变化，请使用新 CA 重新签发服务端证书，更新目标机器上的 CA 证书和服务端证书后重启 Chaosd。
+
+:::caution
+
+如果已关闭 `controllerManager.chaosdSecurityMode`，可以运行 `chaosd server --port 31767`，并使用以 `http://` 开头、端口为 `31767` 的地址。明文 HTTP 不提供身份验证或加密。
+
+:::
+
+### 注册物理机
+
+如果通过 `PhysicalMachineChaos` 的 `spec.selector` 选择目标，请为每台目标机器创建一个 `PhysicalMachine` 资源。如果直接在 `spec.address` 中列出 Chaosd 的 URL，可以跳过此步骤。
+
+将 `192.0.2.10` 替换为 Chaos Controller Manager 可以访问的 IP 地址或主机名。使用双向 TLS 时，请保留 `https://` 前缀。下例的命名空间和标签与本文后面的 YAML 实验示例中的选择器匹配。
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PhysicalMachine
+metadata:
+  name: physical-machine-a
+  namespace: default
+  labels:
+    arch: amd64
+spec:
+  address: https://192.0.2.10:31768
+EOF
+```
 
 ## 使用 Dashboard 方式创建实验
 
@@ -112,7 +148,7 @@ PhysicalMachineChaos 用于在物理机或虚拟机中模拟网络、磁盘、�
 | 参数 | 类型 | 说明 | 默认值 | 是否必填 | 示例 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | string | 定义物理机故障的行为，可选值为 `stress-cpu`, `stress-mem`, `disk-read-payload`, `disk-write-payload`, `disk-fill`, `network-corrupt`, `network-duplicate`, `network-loss`, `network-delay`, `network-partition`, `network-dns`, `process`, `jvm-exception`, `jvm-gc`, `jvm-latency`, `jvm-return`, `jvm-stress`, `jvm-rule-data`, `clock`, `redis-expiration`, `redis-penetration`, `redis-cacheLimit`, `redis-restart`, `redis-stop`, `kafka-fill`, `kafka-flood`, `kafka-io` | 无 | 是 | `stress-cpu` |
-| `address` | string 数组 | 选择注入故障的 Chaosd 服务地址，`address` 与 `selector` 两者只能选择其中一项 | [] | 是 | ["192.168.0.10:31767"] |
+| `address` | string 数组 | 指定 Chaosd 服务的 URL 列表。`address` 和 `selector` 必须且只能指定一项。 | [] | 否 | `["https://192.0.2.10:31768"]` |
 | `selector` | struct | 指定注入故障的目标 PhysicalMachine，详情请参考[定义实验范围](define-chaos-experiment-scope.md)，`address` 与 `selector` 两者只能选择其中一项 | 无 | 否 |  |
 | `mode` | string | 指定实验的运行方式，可选择的方式包括：`one`（表示随机选出一个符合条件的 PhysicalMachine）、`all`（表示选出所有符合条件的 PhysicalMachine）、`fixed`（表示选出指定数量且符合条件的 PhysicalMachine）、`fixed-percent`（表示选出占符合条件的 PhysicalMachine 中指定百分比的 PhysicalMachine）、`random-max-percent`（表示选出占符合条件的 PhysicalMachine 中不超过指定百分比的 PhysicalMachine） | 无 | 是 | `one` |
 | `value` | string | 取决与 `mode` 的配置，为 `mode` 提供对应的参数。例如，当你将 `mode` 配置为 `fixed-percent` 时，`value` 用于指定 PhysicalMachine 的百分比 | 无 | 否 | `1` |
