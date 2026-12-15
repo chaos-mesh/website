@@ -6,7 +6,7 @@ title: Define Scheduling Rules
 
 This document describes how to use Chaos Mesh to create a scheduled task, which can automatically create Chaos experiments at a fixed time (or at a fixed time interval).
 
-In Kubernetes, Chaos Mesh uses `Schedule` to describe scheduled tasks.
+In Kubernetes, Chaos Mesh uses `Schedule` to describe scheduled tasks. To run an entire workflow on a schedule, see [Schedule a Workflow](schedule-a-workflow.md).
 
 :::info
 
@@ -229,7 +229,7 @@ To define the specific content of the experiment, you need to specify two fields
 
 ### Pause the scheduled task
 
-Unlike `CronJob`, pausing `Schedule` not only prevents it from creating a new experiment, but also pauses an already created experiment.
+Pausing a `Schedule` prevents new runs. It also pauses individual experiments created by the schedule. If the schedule creates workflows, active workflows continue to run.
 
 If you do not want to create a Chaos experiment as a scheduled task for now, you need to add the `experiment.chaos-mesh.org/pause=true` annotation to the `Schedule` object. You can add the annotation using the `kubectl` command:
 
