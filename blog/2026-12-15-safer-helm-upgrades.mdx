@@ -13,7 +13,7 @@ Even a configuration change can restart the daemon. In [PR #5334](https://github
 
 ## What a blocked upgrade looks like
 
-The **target chart** runs the check by default when you upgrade an existing release. That includes your first upgrade from an older chart to one that contains the check. If your target chart lacks it, you still need to check for active runs yourself.
+If the Helm chart you upgrade to includes the safety check, Helm runs it automatically, even when you upgrade from an older version. Otherwise, check for active experiments manually.
 
 With the proposed check, an upgrade from v2.8.9 during our IOChaos experiment would produce the following message.
 

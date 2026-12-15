@@ -160,9 +160,9 @@ Even a configuration change can restart `chaos-daemon` and interrupt an active f
 
 ### Check before upgrading
 
-**Before changing CRDs or workloads**, preview the upgrade against the cluster. The target chart provides the check, so it also works when upgrading from an older release. If the target chart lacks this feature, check for active runs manually. Keep new experiments and workflows from starting until the rollout finishes.
+**Before changing CRDs or workloads**, preview the upgrade against the cluster. If the Helm chart you upgrade to includes the safety check, Helm runs it automatically, even when you upgrade from an older version. Otherwise, check for active experiments and workflows manually. Keep new experiments and workflows from starting until the rollout finishes.
 
-Replace `x.y.z` with the target chart version. Use your release name, namespace and values file. Include the same [container runtime settings](#step-4-install-chaos-mesh-in-different-environments) and configuration changes in the preview and the upgrade. For example, to remove Chaos Dashboard, add `--set dashboard.create=false` to both commands.
+Replace `x.y.z` with the chart version you want to install. Use your release name, namespace and values file. Include the same [container runtime settings](#step-4-install-chaos-mesh-in-different-environments) and configuration changes in the preview and the upgrade. For example, to remove Chaos Dashboard, add `--set dashboard.create=false` to both commands.
 
 ```bash
 VERSION=x.y.z
