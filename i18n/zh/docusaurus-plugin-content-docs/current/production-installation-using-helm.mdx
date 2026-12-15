@@ -153,13 +153,13 @@ dnsServer:
 
 ## 升级 Chaos Mesh
 
-即使只修改配置，也可能重启 `chaos-daemon`，中断正在生效的故障。故障消失后，实验状态仍可能显示 `AllInjected=True`。
+Chaos Mesh 不支持自动恢复因升级而中断的混沌实验。即使只修改配置，也可能触发 `chaos-daemon` 重启，中断正在生效的故障。故障消失后，实验状态仍可能显示 `AllInjected=True`。
 
 ### 升级前检查
 
-**在修改 CRD 或更新组件之前**，先连接集群预演升级。即使当前安装的是旧版，只要这次升级使用的 Helm Chart 包含安全检查，Helm 就会自动执行检查。否则，请手动确认没有正在运行的实验或工作流。从预检开始到升级完成，避免启动新的实验和工作流。
+**在修改 CRD 或更新组件之前**，先连接集群预演升级。即使当前安装的是旧版，只要这次升级使用的 Helm Chart 包含安全检查，Helm 就会自动执行检查。否则，请手动确认没有正在运行的实验或工作流。
 
-将 `x.y.z` 替换为这次升级要使用的 Chart 版本号，并使用实际的 Helm 发布名称、命名空间和配置文件。预演和正式升级时，保持[容器运行时参数](#第-4-步在不同环境下安装)和要修改的配置一致。例如，要卸载 Chaos Dashboard，请在两条命令中都加上 `--set dashboard.create=false`。
+将 `x.y.z` 替换为包含这项检查的 Chart 版本号，并使用实际的 Helm 发布名称、命名空间和配置文件。预演和正式升级时，保持[容器运行时参数](#第-4-步在不同环境下安装)和要修改的配置一致。例如，要卸载 Chaos Dashboard，请在两条命令中都加上 `--set dashboard.create=false`。
 
 ```bash
 VERSION=x.y.z
@@ -167,19 +167,28 @@ helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh \
   --version "$VERSION" -f values.yaml --dry-run=server --hide-secret
 ```
 
-请使用支持上述预演参数的 Helm 版本。仅在客户端预演无法读取集群状态。检查只读取资源，不会暂停或修改实验。
+请使用支持上述预演参数的 Helm 版本。仅在客户端预演无法读取集群状态，检查会失败。使用 `helm template` 离线渲染则会跳过检查。
+
+检查只读取当前的集群状态，无法阻止新实验启动。从预演开始到升级完成，请避免启动新的实验和工作流。
 
 ### 处理阻塞升级的资源
 
-如果看到以下提示，Helm 尚未更改当前部署。示例中的两条记录指向同一个故障。
+在下面的示例中，IOChaos 实验正在模拟文件读取错误。Helm 阻止了升级，原有部署保持不变，实验继续运行。
 
 ```text
 Chaos Mesh upgrade blocked:
+
   IOChaos lab/legacy-price - fault injected
   PodIOChaos lab/price - rules from lab/legacy-price
+
+We recommend pausing enabled schedules and active experiments, waiting for running workflows to finish, and verifying recovery before retrying the upgrade.
+
+Emergency override for this revision only: --set skipCheckForRevision=2 (running faults may stop)
 ```
 
-[暂停 IOChaos 实验](run-a-chaos-experiment.md#暂停混沌实验)或等待实验结束。确认文件读取恢复正常后，再次预演升级。内部资源 `PodIOChaos` 及其 finalizer 由控制器清理，请勿手动删除。
+`IOChaos` 和 `PodIOChaos` 两条记录指向同一个故障。`price` 这个 Pod 上还保留着 `legacy-price` 实验的规则。
+
+[暂停实验](run-a-chaos-experiment.md#暂停混沌实验)或等待实验结束，然后确认文件读取已恢复正常。内部资源 `PodIOChaos` 及其 finalizer 由控制器清理，请勿手动删除。
 
 | 资源 | 重试前的处理方法 |
 | --- | --- |
@@ -190,11 +199,11 @@ Chaos Mesh upgrade blocked:
 
 无需删除已完成的历史记录或已恢复的实验。独立的 StatusCheck 会在控制器重启后继续检查，升级期间可能漏采样。
 
-如果检查无法完成，请确认集群 API 可用、CRD 齐全，并检查执行 Helm 命令的身份是否有权在控制器当前和目标管理范围内列出（`list`）上述资源。如果目标配置限定了命名空间，还需要在 Helm 发布所在的命名空间读取（`get`）现有的 `chaos-controller-manager` Deployment。
+如果检查无法完成，Helm 会停止升级。请确认集群 API 可用、CRD 齐全。运行 Helm 的账号需要对上述资源拥有 `list` 权限。权限要覆盖控制器当前和升级后的管理范围。如果升级后控制器只管理指定的命名空间，还需要有权在 Helm 发布所在的命名空间读取（`get`）现有的 `chaos-controller-manager` Deployment。
 
 ### 执行升级
 
-预检通过后，查看目标版本的发布说明。Helm 不会自动升级 CRD。如果需要更新 CRD，请先应用同一版本 Chart 中的 CRD，再升级组件。
+逐项处理报错中列出的资源后，再次预演升级。预演通过后，查看目标版本的发布说明。Helm 不会自动升级 CRD。如果需要更新 CRD，请先应用同一版本 Chart 中的 CRD，再升级组件。
 
 ```bash
 helm show crds chaos-mesh/chaos-mesh --version "$VERSION" | kubectl apply --server-side -f -
@@ -211,7 +220,7 @@ helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh \
 
 :::warning[紧急跳过检查]
 
-跳过检查可能导致故障在没有提示的情况下中断。仅在紧急情况下，将报错中给出的参数加到升级命令中。例如，目标 Helm 修订号为 2 时，使用 `--set skipCheckForRevision=2`。该参数只对指定的修订号生效，包括 Helm 记录该修订号之前的重试。即使 `--reuse-values` 保留了这个值，下一个修订号仍会执行检查。请勿将跳过参数写入配置文件。
+如果必须立即升级，请从本次报错的 `Emergency override` 一行复制 `--set` 参数，追加到原来的 `helm upgrade` 命令末尾后重试。该参数只对指定的 Helm 修订号生效。**跳过检查可能中断正在生效的故障。**
 
 :::
 

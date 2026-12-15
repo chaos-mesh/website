@@ -156,13 +156,13 @@ Add `-f namespace-scope.yaml` to the [installation command for your container ru
 
 ## Upgrade Chaos Mesh
 
-Even a configuration change can restart `chaos-daemon` and interrupt an active fault. The experiment might still report `AllInjected=True` after the fault stops.
+Chaos Mesh cannot automatically resume a chaos experiment interrupted by an upgrade. Even a configuration change can restart `chaos-daemon` and interrupt an active fault. The experiment might still report `AllInjected=True` after the fault stops.
 
 ### Check before upgrading
 
-**Before changing CRDs or workloads**, preview the upgrade against the cluster. If the Helm chart you upgrade to includes the safety check, Helm runs it automatically, even when you upgrade from an older version. Otherwise, check for active experiments and workflows manually. Keep new experiments and workflows from starting until the rollout finishes.
+**Before changing CRDs or workloads**, preview the upgrade against the cluster. If the Helm chart you upgrade to includes the safety check, Helm runs it automatically, even when you upgrade from an older version. Otherwise, check for active experiments and workflows manually.
 
-Replace `x.y.z` with the chart version you want to install. Use your release name, namespace and values file. Include the same [container runtime settings](#step-4-install-chaos-mesh-in-different-environments) and configuration changes in the preview and the upgrade. For example, to remove Chaos Dashboard, add `--set dashboard.create=false` to both commands.
+Replace `x.y.z` with a chart version that includes the check. Use your release name, namespace and values file. Include the same [container runtime settings](#step-4-install-chaos-mesh-in-different-environments) and configuration changes in the preview and the upgrade. For example, to remove Chaos Dashboard, add `--set dashboard.create=false` to both commands.
 
 ```bash
 VERSION=x.y.z
@@ -170,19 +170,28 @@ helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh \
   --version "$VERSION" -f values.yaml --dry-run=server --hide-secret
 ```
 
-Use a Helm version that supports these preview flags. A client-side preview cannot read the cluster. The check is read-only and never pauses or modifies experiments.
+Use a Helm version that supports the preview flags above. Client-side previews cannot read the cluster and will fail the check. Offline rendering with `helm template` skips it entirely.
+
+The check is read-only. It cannot prevent new runs. Keep new experiments and workflows from starting until the rollout finishes.
 
 ### Resolve a blocked upgrade
 
-If Helm reports the following, the release is unchanged. Both lines refer to the same fault.
+In this example, an IOChaos experiment makes file reads return an I/O error. Helm blocks the upgrade, leaving the release unchanged and the experiment running.
 
 ```text
 Chaos Mesh upgrade blocked:
+
   IOChaos lab/legacy-price - fault injected
   PodIOChaos lab/price - rules from lab/legacy-price
+
+We recommend pausing enabled schedules and active experiments, waiting for running workflows to finish, and verifying recovery before retrying the upgrade.
+
+Emergency override for this revision only: --set skipCheckForRevision=2 (running faults may stop)
 ```
 
-[Pause the IOChaos experiment](run-a-chaos-experiment.md#pause-chaos-experiments) or let it finish. Wait for file reads to recover, then repeat the preview. Leave the internal `PodIOChaos` object and its finalizers to the controllers.
+The `IOChaos` and `PodIOChaos` entries describe the same fault. The `price` Pod still has rules from the `legacy-price` experiment.
+
+[Pause the experiment](run-a-chaos-experiment.md#pause-chaos-experiments) or let it finish, then verify that file reads succeed again. Leave the internal `PodIOChaos` object and its finalizers to the controllers.
 
 | Resource | What to do before retrying |
 | --- | --- |
@@ -193,11 +202,11 @@ Chaos Mesh upgrade blocked:
 
 You can keep completed runs and recovered experiments. Standalone StatusChecks resume after a controller restart but may miss samples during the rollout.
 
-If the check cannot finish, verify API availability, CRDs and the permissions of the identity running Helm. It needs `list` access to the resources above in both the current and requested controller scopes. A namespace-scoped target also requires `get` access to the current `chaos-controller-manager` Deployment in the release namespace.
+If the check cannot finish, Helm stops the upgrade. Verify API availability, CRDs and the permissions of the identity running Helm. It needs `list` access to the resources above in both the current and requested controller scopes. A namespace-scoped target also requires `get` access to the current `chaos-controller-manager` Deployment in the release namespace.
 
 ### Apply the upgrade
 
-After the preview succeeds, check the release notes. Helm does not upgrade CRDs automatically. If the release requires CRD changes, apply the CRDs from the same chart version before upgrading the workloads.
+After resolving any blockers, repeat the preview. Once it passes, review the release notes. Helm does not upgrade CRDs automatically. If the release requires CRD changes, apply the CRDs from the same chart version before upgrading the workloads.
 
 ```bash
 helm show crds chaos-mesh/chaos-mesh --version "$VERSION" | kubectl apply --server-side -f -
@@ -214,7 +223,7 @@ helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh \
 
 :::warning[Emergency override]
 
-Skipping the check can silently interrupt running faults. Only in an emergency, append the exact override shown in the error to the upgrade command, for example `--set skipCheckForRevision=2` for Helm revision 2. The value applies to that revision, including retries until Helm records it. Even if `--reuse-values` retains the value, the next revision runs the check again. Keep the override out of your values file.
+If you must upgrade immediately, copy the `--set` argument from the `Emergency override` line in your own error message. Append it to your original `helm upgrade` command and retry. The override applies only to the specified Helm revision. **Running faults may stop.**
 
 :::
 
