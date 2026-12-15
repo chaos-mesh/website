@@ -130,7 +130,6 @@ module.exports = {
         'configure-development-environment',
         'add-new-chaos-experiment-type',
         'extend-chaos-daemon-interface',
-        'extend-chaosd',
       ],
     },
     {
