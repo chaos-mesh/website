@@ -162,7 +162,7 @@ At the top of the page you will see the **Logout** button. Click it to log out t
 
 ### Enable or disable permission authentication
 
-When Chaos Mesh is installed using Helm, permission authentication is enabled by default. For production environments and other high security scenarios, it is recommended to leave permission authentication enabled. If you are just trying out Chaos Mesh and want to quickly create chaos experiments, you can set `--set dashboard.securityMode=false` in a Helm command to disable authentication. The command looks like this:
+When Chaos Mesh is installed using Helm, permission authentication is enabled by default. For production environments and other high security scenarios, it is recommended to leave permission authentication enabled. If you are just trying out Chaos Mesh and want to quickly create chaos experiments, you can set `--set dashboard.securityMode=false` in a Helm command to disable authentication. Follow the [upgrade instructions](production-installation-using-helm.mdx#upgrade-chaos-mesh) when applying this change to an existing release.
 
 <PickHelmVersion>
 {`helm upgrade chaos-mesh chaos-mesh/chaos-mesh --namespace=chaos-mesh --version latest --set dashboard.securityMode=false`}

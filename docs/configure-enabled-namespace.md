@@ -25,7 +25,7 @@ When you use Helm for installation, commands and parameters differ for different
 
 :::
 
-If you have installed Chaos Mesh using Helm, you can enable this feature by upgrading the configuration with the `helm upgrade` command. For example:
+For an existing Helm installation, follow the [upgrade instructions](production-installation-using-helm.mdx#upgrade-chaos-mesh) to enable namespace filtering. For example:
 
 <PickHelmVersion>{`helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh --version latest --set controllerManager.enableFilterNamespace=true`}</PickHelmVersion>
 
