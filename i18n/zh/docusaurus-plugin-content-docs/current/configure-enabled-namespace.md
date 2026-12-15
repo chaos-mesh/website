@@ -25,7 +25,7 @@ helm install chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh --set controllerMana
 
 :::
 
-如果已经通过 Helm 安装了 Chaos Mesh ，可以通过 `helm upgrade` 命令来更新配置。示例如下：
+如果已通过 Helm 安装 Chaos Mesh，请按[升级步骤](production-installation-using-helm.mdx#升级-chaos-mesh)启用命名空间过滤。示例如下：
 
 ```bash
 helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh --set controllerManager.enableFilterNamespace=true

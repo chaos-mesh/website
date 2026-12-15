@@ -88,7 +88,7 @@ kubectl logs -n chaos-mesh POD_NAME -c chaos-mesh --previous
 
 原因是 `chaos-controller-manager` 无法连接到 `chaos-daemon`。你需要先检查 Pod 网络及其[策略](https://kubernetes.io/docs/concepts/services-networking/network-policies/)。
 
-如果一切正常，你可以尝试通过以下方式使用 `hostNetwork` 参数解决此问题：
+如果以上检查均正常，可以尝试按[升级步骤](production-installation-using-helm.mdx#升级-chaos-mesh)启用 `hostNetwork`。
 
 <PickHelmVersion>{`helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh --version latest --set chaosDaemon.hostNetwork=true`}</PickHelmVersion>
 

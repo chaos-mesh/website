@@ -44,7 +44,7 @@ dashboard:
     existingSecret: ''
 ```
 
-If Chaos Mesh has already been installed, you can update the configuration items through `helm upgrade`. If not, you can install Chaos Mesh through `helm install`.
+For an existing installation, follow the [upgrade instructions](production-installation-using-helm.mdx#upgrade-chaos-mesh) to apply these settings. For a new installation, use `helm install`.
 
 ## Login with Google
 

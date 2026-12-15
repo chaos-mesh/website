@@ -44,7 +44,7 @@ dashboard:
     existingSecret: ''
 ```
 
-如果已经安装并运行了 Chaos Mesh，可以通过 `helm upgrade` 命令来更新配置；如果还未安装 Chaos Mesh，则可以通过 `helm install` 进行安装。
+如果已安装 Chaos Mesh，请按[升级步骤](production-installation-using-helm.mdx#升级-chaos-mesh)应用这些配置。首次安装请使用 `helm install`。
 
 ## 使用 Google 登录
 
