@@ -168,7 +168,7 @@ spec:
 
 :::info
 
-`PhysicalMachine` is a CRD (CustomResourceDefinition) that represents a physical machine. To create a `PhysicalMachine`, use the `chaosctl pm create` or `chaosctl pm init` command. For more details, see [Chaosctl](chaosctl-tool.md).
+A `PhysicalMachine` is a namespaced Kubernetes resource that stores the URL of a Chaosd server. [Register a physical machine](simulate-physical-machine-chaos.md#register-a-physical-machine) before selecting it by namespace and resource name.
 
 :::
 

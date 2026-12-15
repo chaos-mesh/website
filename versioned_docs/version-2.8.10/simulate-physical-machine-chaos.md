@@ -31,32 +31,68 @@ For version-specific changes, see [Chaosd releases](https://github.com/chaos-mes
 
 ## Deploy Chaosd server
 
-Before creating PhysicalMachineChaos experiments using Chaos Mesh, you need to deploy Chaosd in service mode to all physical or virtual machines that are going to be injected with faults. After deploying Chaosd, run Chaosd server as follows:
+[Install Chaosd](chaosd-overview.md#download-and-deploy) on each target machine. By default, the Helm chart enables mutual TLS between the controller manager and Chaosd (`controllerManager.chaosdSecurityMode: true`).
 
-1. Deploy Chaosd, generate a TLS certificate, and create `PhysicalMachine`:
+### Start Chaosd with mutual TLS
 
-   - For the deployment method of Chaosd, refer to [Download and deploy Chaosd](chaosd-overview.md#download-and-deploy).
-   - After deploying Chaosd, **before** starting Chaosd server, you need to generate a TLS certificate and create a `PhysicalMachine` in Kubernetes clusters. For more information on how to generate TLS certificates, refer to [Generate TLS certificates for Chaosd](chaosctl-tool.md).
+On the target machine, generate a private key and a certificate signing request (CSR) in a new directory. Keep `chaosd.key` on this machine and send only `chaosd.csr` to the cluster administrator.
 
-2. Start Chaosd server:
+```bash
+umask 077
+openssl req -new -newkey rsa:2048 -nodes -keyout chaosd.key -out chaosd.csr \
+  -subj "/CN=chaosd.chaos-mesh.org"
+```
 
-   - After generating the TLS certificate through Chaosctl, run the following command to start Chaosd in service mode:
+On a trusted workstation, the cluster administrator signs the CSR using the certificate authority (CA) from the `chaos-mesh-chaosd-client-certs` Secret. In both `kubectl` commands, set `-n` to the namespace where Chaos Mesh is installed. The controller manager verifies the DNS name `chaosd.chaos-mesh.org` in the server certificate, even when it connects to an IP address.
 
-     ```bash
-     chaosd server --https-port 31768 --CA=/etc/chaosd/pki/ca.crt --cert=/etc/chaosd/pki/chaosd.crt --key=/etc/chaosd/pki/chaosd.key
-     ```
+```bash
+kubectl -n chaos-mesh get secret chaos-mesh-chaosd-client-certs \
+  -o go-template='{{index .data "ca.crt" | base64decode}}' > ca.crt
 
-     :::info
+cat > chaosd.ext <<'EOF'
+subjectAltName = DNS:chaosd.chaos-mesh.org
+extendedKeyUsage = serverAuth
+EOF
 
-     The TLS certificates are saved to the default output directory of Chaosctl. If you manually specified another directory when generating certificates, replace the directory in the command line with the corresponding one.
+kubectl -n chaos-mesh get secret chaos-mesh-chaosd-client-certs \
+  -o go-template='{{index .data "ca.key" | base64decode}}' |
+  openssl x509 -req -in chaosd.csr -CA ca.crt -CAkey /dev/stdin \
+    -CAcreateserial -days 365 -extfile chaosd.ext -out chaosd.crt
+```
 
-     :::
+Copy `ca.crt` and `chaosd.crt` back to the target machine. Do not copy the CA private key or the controller's client credentials to the machine. Start Chaosd from the directory containing these certificates and `chaosd.key`.
 
-- If the TLS certificate is not generated through Chaosctl, you can run the following command to start Chaosd in service mode. However, for the security of your clusters, this is **not** recommended.
+```bash
+chaosd server --https-port 31768 --CA ca.crt --cert chaosd.crt --key chaosd.key
+```
 
-  ```bash
-  chaosd server --port 31767
-  ```
+If the CA in the Secret changes, sign a new server certificate with the new CA and restart Chaosd with the updated certificates.
+
+:::caution
+
+If `controllerManager.chaosdSecurityMode` is set to `false`, you can run `chaosd server --port 31767` and use an `http://` address with port `31767`. Plain HTTP provides no authentication or encryption.
+
+:::
+
+### Register a physical machine
+
+If you use `spec.selector` in a `PhysicalMachineChaos` experiment, create a `PhysicalMachine` resource for each target. Skip this step if you list Chaosd URLs directly in `spec.address`.
+
+Replace `192.0.2.10` with an IP address or hostname that the controller manager can reach. For mutual TLS, include `https://` in the URL. The namespace and label below match the selector in the YAML experiment later on this page.
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PhysicalMachine
+metadata:
+  name: physical-machine-a
+  namespace: default
+  labels:
+    arch: amd64
+spec:
+  address: https://192.0.2.10:31768
+EOF
+```
 
 ## Create experiments using Chaos Dashboard
 
@@ -112,7 +148,7 @@ Before creating PhysicalMachineChaos experiments using Chaos Mesh, you need to d
 | Configuration item | Type | Description | Default value | Required | Example |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | string | Defines the actions of physical machines faults, optional values are as follows: `stress-cpu`, `stress-mem`, `disk-read-payload`, `disk-write-payload`, `disk-fill`, `network-corrupt`, `network-duplicate`, `network-loss`, `network-delay`, `network-partition`, `network-dns`, `process`, `jvm-exception`, `jvm-gc`, `jvm-latency`, `jvm-return`, `jvm-stress`, `jvm-rule-data`, `clock`, `redis-expiration`, `redis-penetration`, `redis-cacheLimit`, `redis-restart`, `redis-stop`, `kafka-fill`, `kafka-flood`, `kafka-io` | None | Yes | `stress-cpu` |
-| `address` | string array | Selects the `address` of Chaosd service to inject faults, only one of `address` or `selector` could be specified | [] | Yes | ["192.168.0.10:31767"] |
+| `address` | string array | Lists the Chaosd server URLs. Specify exactly one of `address` and `selector`. | [] | No | `["https://192.0.2.10:31768"]` |
 | `selector` | struct | Specifies the target PhysicalMachine. For details, refer to [Define the experiment scope](define-chaos-experiment-scope.md), only one of `address` or `selector` could be specified | None | No |  |
 | `mode` | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random PhysicalMachine), `all` (selecting all eligible PhysicalMachines), `fixed` (selecting a specified number of eligible PhysicalMachines), `fixed-percent` (selecting a specified percentage of PhysicalMachines from the eligible PhysicalMachines), and `random-max-percent` (selecting the maximum percentage of PhysicalMachines from the eligible PhysicalMachines). | None | Yes | `one` |
 | `value` | string | Provides a parameter for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of PhysicalMachines. | None | No | `1` |

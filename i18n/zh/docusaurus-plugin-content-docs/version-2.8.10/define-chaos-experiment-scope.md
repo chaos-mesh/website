@@ -168,7 +168,7 @@ spec:
 
 :::info
 
-`PhysicalMachine` 是一种代表物理机的 CRD (CustomResourceDefinition)。要创建 `PhysicalMachine`，请使用 `chaosctl pm create` 或 `chaosctl pm init` 命令。更多详情，请参见 [Chaosctl](chaosctl-tool.md)。
+`PhysicalMachine` 是命名空间级别的 Kubernetes 资源，记录 Chaosd 服务的 URL。按命名空间和资源名称选择目标前，请先[注册物理机](simulate-physical-machine-chaos.md#注册物理机)。
 
 :::
 
