@@ -3,7 +3,7 @@ module.exports = {
     {
       type: 'category',
       label: 'About Chaos Mesh',
-      items: ['overview', 'basic-features'],
+      items: ['overview', 'chaos-engineering-principles', 'basic-features', 'glossary'],
     },
     {
       type: 'category',
