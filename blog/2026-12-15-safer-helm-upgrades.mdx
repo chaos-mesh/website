@@ -1,0 +1,70 @@
+---
+slug: /safer-helm-upgrades
+title: 'Safer Helm Upgrades for Chaos Mesh'
+authors: g1eny0ung
+tags: [Chaos Mesh, Announcement]
+---
+
+Chaos Mesh cannot automatically resume a chaos experiment interrupted by an upgrade. In our [upgrade test on GKE](https://github.com/chaos-mesh/chaos-mesh/issues/5332), file reads succeeded again after `chaos-daemon` restarted. IOChaos did not reinject the fault, even though the experiment still reported `AllInjected=True`.
+
+{/* truncate */}
+
+Even a configuration change can restart the daemon. In [PR #5334](https://github.com/chaos-mesh/chaos-mesh/pull/5334), we propose a check that stops Helm before an upgrade can interrupt an experiment.
+
+## What a blocked upgrade looks like
+
+The **target chart** runs the check by default when you upgrade an existing release. That includes your first upgrade from an older chart to one that contains the check. If your target chart lacks it, you still need to check for active runs yourself.
+
+With the proposed check, an upgrade from v2.8.9 during our IOChaos experiment would produce the following message.
+
+```text
+Chaos Mesh upgrade blocked:
+
+  IOChaos lab/legacy-price - fault injected
+  PodIOChaos lab/price - rules from lab/legacy-price
+
+We recommend pausing enabled schedules and active experiments, waiting for running workflows to finish, and verifying recovery before retrying the upgrade.
+
+Emergency override for this revision only: --set skipCheckForRevision=2 (running faults may stop)
+```
+
+The `IOChaos` and `PodIOChaos` entries describe the same fault. The `price` Pod still has rules from the `legacy-price` experiment. Helm stopped before changing the release and left the experiment running. Across two blocked upgrades, all 715 attempts to read the file returned the expected `EIO` error.
+
+We paused the experiment and waited until we could read the original value, `100.00`, again. The upgrade then succeeded. We kept the experiment so we could run it again after the rollout.
+
+## How to upgrade safely
+
+**Preview the upgrade before changing any CRDs or workloads.** Use your release name, namespace, values file and intended configuration changes. Replace `x.y.z` with a chart version that includes the check.
+
+```bash
+VERSION=x.y.z
+helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh \
+  --version "$VERSION" -f values.yaml --dry-run=server --hide-secret
+```
+
+The check is read-only. It cannot prevent new runs. Keep new experiments and workflows from starting until the rollout finishes. If Helm lists resources, follow up on each one.
+
+- [Pause enabled schedules](/docs/define-scheduling-rules/#pause-the-scheduled-task), even if they're idle. Check any runs they already started.
+- Let workflows finish or abort them, then wait for their child resources to finish cleaning up.
+- Let active experiments finish or [pause them](/docs/run-a-chaos-experiment/#pause-chaos-experiments) and verify recovery.
+
+Repeat the preview. Once it passes, review the release notes and apply any required CRD updates from the same chart version. Helm skips existing CRDs during upgrades. It cannot undo CRD changes you apply separately.
+
+Run the upgrade with the same settings. Helm checks the cluster again.
+
+```bash
+helm upgrade chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh \
+  --version "$VERSION" -f values.yaml
+```
+
+Verify that the components are ready before resuming the experiments and schedules you paused.
+
+## What to change in CI/CD
+
+Use a Helm version that supports the preview flags above. Client-side previews cannot read the cluster and will fail the check. Offline rendering with `helm template` skips it entirely.
+
+The identity running Helm needs `list` permission for experiments, schedules, workflows, workflow nodes and Pod-level Chaos Mesh resources in both the current and target controller scopes. For a namespace-scoped target, it also needs `get` permission for the existing `chaos-controller-manager` Deployment. If Helm cannot complete the check, the upgrade stops.
+
+## Skipping the check in an emergency
+
+If you must upgrade immediately, copy the `--set` argument from the `Emergency override` line in your own error message. Append it to your original `helm upgrade` command and retry. The override applies only to the specified Helm revision. **Running faults may stop.**
