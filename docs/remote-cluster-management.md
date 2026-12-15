@@ -43,7 +43,7 @@ It will install the `chaos-mesh` Helm chart with the `KUBECONFIG` provided in th
 | namespace | string | Represents the namespace in which Chaos Mesh components are installed in the remote cluster | None | Yes | chaos-mesh |
 | version | string | The version of Chaos Mesh to install in the remote cluster | None | Yes | 2.6.2 |
 | kubeConfig.secretRef.name | string | The name of the secret, which is used to store the kubeconfig of the remote cluster. This kubeconfig is used to install chaos-mesh components and inject faults | None | Yes | `remote-chaos-mesh.kubeconfig` |
-| kubeConfig.secretRef.namespace | string | The name of the namespace of the kubeconfig secret. | None | Yes | `default` |
+| kubeConfig.secretRef.namespace | string | Namespace of the kubeconfig Secret. In 2.8.10 and later, when `clusterScoped=false`, use either the Chaos Mesh installation namespace or the namespace specified by `controllerManager.targetNamespace`. | None | Yes | `default` |
 | kubeConfig.secretRef.key | string | The key of the kubeconfig in the secret. | None | Yes | `kubeconfig` |
 | configOverride | string | Passing Helm values during install or upgrade | None | No | `{"dashboard":{"create":true}}` |
 

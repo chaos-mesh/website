@@ -1,0 +1,49 @@
+---
+slug: /chaos-mesh-2-8-10
+title: 'Chaos Mesh 2.8.10 发布，IOChaos 支持 ARM64，工作流可检查 JSON 响应体'
+date: 2026-12-15T19:50:28+08:00
+authors: g1eny0ung
+tags: [Chaos Mesh, Announcement]
+---
+
+Chaos Mesh 2.8.10 已发布。现在，你可以在 ARM64 节点上运行 IOChaos，也可以在工作流中检查 HTTP 接口返回的 JSON 内容。旧版 IOChaos 有时会显示注入成功，但部分目标上的故障并未生效。这个问题也在本次发布中得到了修复。
+
+{/* truncate */}
+
+## 在同一个 Pod 里注入不同的 I/O 故障
+
+假设一个 Pod 挂载了两个卷，你希望读第一个卷时返回 I/O 错误，写第二个卷时增加 500 毫秒延迟。在旧版本中，如果两个 IOChaos 实验分别针对同一 Pod 内的不同挂载点或容器，它们的规则可能相互覆盖。即使两个实验都显示注入成功，你也可能只观察到一种故障。
+
+从 2.8.10 开始，各个目标的规则可以独立生效。我们也修复了 IOChaos 对 `percent: 0` 的处理。显式设为 `0` 时，匹配的操作不会注入故障。省略这个字段时，默认注入概率仍为 100%。
+
+## HTTP 200 就代表服务正常吗？
+
+有些健康检查接口在依赖服务不可用时仍会返回 HTTP `200`，但响应体是 `{"status":"degraded"}`。如果工作流只检查状态码，这次检查就会通过。
+
+现在，你可以在 StatusCheck 节点的 HTTP 检查条件中加入 CEL 表达式。下面的例子要求接口返回 HTTP `200`，并且 JSON 响应体中的 `status` 字段为 `"ok"`，两项都满足才算检查成功。
+
+```yaml
+criteria:
+  statusCode: '200'
+  expression: 'response.status == "ok"'
+```
+
+## 升级到 2.8.10
+
+升级前，请暂停定时任务，等待正在运行的工作流结束，暂停进行中的实验，并确认故障已经恢复。重启 `chaos-daemon` 可能导致故障中断，而实验状态仍显示 `AllInjected=True`。
+
+为使本次 [IOChaos 修复](https://github.com/chaos-mesh/chaos-mesh/pull/5303)生效，请按以下顺序升级。
+
+1. 应用 2.8.10 的 CRD。
+2. 升级 `chaos-daemon`，等待所有节点完成更新。
+3. 升级 `chaos-controller-manager`。
+
+确认组件运行正常后，恢复之前暂停的实验和定时任务。如果旧版 IOChaos 显示注入成功，但某个目标上的故障没有生效，暂停再恢复实验可以重新应用规则。请逐个检查目标上的实际 I/O 行为。
+
+### 物理机操作权限
+
+这个版本修复了安全模式下物理机操作和跨命名空间操作的权限检查。运行物理机实验的用户需要在集群范围内拥有对 `chaos-mesh.org` API 组中 `physicalmachinechaos` 资源的 `use` 权限。在 Dashboard 的令牌生成器中，选择 **Manager** 并勾选**允许物理机操作**即可授予该权限。
+
+如果自行配置 RBAC，还需要为控制器授予对该 API 组中 `physicalmachinechaos` 和 `workflownodes` 的集群级 `use` 权限。
+
+完整改动见 [v2.8.10 发布说明](https://github.com/chaos-mesh/chaos-mesh/releases/tag/v2.8.10)。

@@ -1,0 +1,49 @@
+---
+slug: /chaos-mesh-2-8-10
+title: 'Chaos Mesh 2.8.10 brings IOChaos to ARM64 and adds JSON health checks'
+date: 2026-12-15T19:50:28+08:00
+authors: g1eny0ung
+tags: [Chaos Mesh, Announcement]
+---
+
+Chaos Mesh 2.8.10 is out. You can now run IOChaos on ARM64 nodes and check the JSON body of an HTTP response in a Workflow. This release also fixes a problem that could leave an I/O fault missing from one target even when Chaos Mesh reported a successful injection.
+
+{/* truncate */}
+
+## Independent I/O faults in the same Pod
+
+Suppose you want reads from one volume to return an I/O error while writes to another volume take an extra 500 ms. In earlier releases, two IOChaos experiments targeting different volume mounts or containers in the same Pod could overwrite each other's rules. One fault could disappear while both experiments still reported success.
+
+In 2.8.10, each target keeps its own rules. We also fixed how IOChaos handles `percent: 0`. Setting it explicitly prevents fault injection on matching operations. Leaving it out still defaults to 100 percent.
+
+## When HTTP 200 is only part of the answer
+
+A health endpoint might return HTTP `200` with `{"status":"degraded"}` when a dependency is down. A Workflow that checks only the status code would count that response as a success.
+
+You can now add a CEL expression to the HTTP criteria of a StatusCheck node. The following check passes only when the endpoint returns HTTP `200` and the JSON field `status` is `"ok"`.
+
+```yaml
+criteria:
+  statusCode: '200'
+  expression: 'response.status == "ok"'
+```
+
+## Upgrading to 2.8.10
+
+Before upgrading, pause schedules, let running workflows finish, and pause active experiments. Verify that the faults have cleared. Restarting `chaos-daemon` can interrupt a fault while the experiment still reports `AllInjected=True`.
+
+For the [IOChaos fix](https://github.com/chaos-mesh/chaos-mesh/pull/5303), upgrade in this order.
+
+1. Apply the 2.8.10 CRDs.
+2. Upgrade `chaos-daemon` and wait for the rollout to finish on all nodes.
+3. Upgrade `chaos-controller-manager`.
+
+Once the components are healthy, resume the experiments and schedules you paused. If an earlier release reported successful injection but a target was unaffected, pausing and resuming that IOChaos experiment reapplies its rules. Check the actual I/O behavior on each target.
+
+### Physical machine permissions
+
+This release fixes authorization for physical machine and cross-namespace operations in security mode. Users who run physical machine experiments need cluster-wide `use` permission on `physicalmachinechaos` in the `chaos-mesh.org` API group. In the Dashboard token generator, select **Manager** and enable **Allow physical machine operations** to grant this permission.
+
+If you manage RBAC yourself, also grant the controller cluster-wide `use` on both `physicalmachinechaos` and `workflownodes` in that API group.
+
+See the [v2.8.10 release notes](https://github.com/chaos-mesh/chaos-mesh/releases/tag/v2.8.10) for the full list of changes.

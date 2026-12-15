@@ -6,6 +6,8 @@ title: 使用 Chaos Mesh 创建物理机故障
 
 ## PhysicalMachineChaos 介绍
 
+从 Chaos Mesh 2.8.10 开始，启用安全模式时，操作物理机的用户还需要在集群范围内拥有对 `chaos-mesh.org` API 组中 `physicalmachinechaos` 资源的 `use` 权限。详见[管理用户权限](./manage-user-permissions.md)。如果自行配置 RBAC，请为控制器授予对该组中 `physicalmachinechaos` 和 `workflownodes` 的集群级 `use` 权限。
+
 PhysicalMachineChaos 用于在物理机或虚拟机中模拟网络、磁盘、压力、JVM、时间等故障。在使用 Chaos Mesh 的 PhysicalMachineChaos 功能之前，你需要在物理机或虚拟机上部署 Chaosd。Chaosd 与 Chaos Mesh 独立发布，下表列出了每个 Chaos Mesh 次版本对应的 Chaosd 版本：
 
 | Chaos Mesh 版本 | Chaosd 版本   |

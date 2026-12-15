@@ -15,6 +15,12 @@ IOChaos 是 Chaos Mesh 中的一种故障类型。通过创建 IOChaos 类型的
 
 详细的功能介绍参见[使用 YAML 文件创建实验](#使用-yaml-文件创建实验)。
 
+:::info
+
+从 Chaos Mesh 2.8.10 开始，IOChaos 支持 ARM64 节点。
+
+:::
+
 ## 注意事项
 
 1. 创建 IOChaos 实验前，请确保目标 Pod 上没有运行 Chaos Mesh 的 Controller Manager。
@@ -184,10 +190,10 @@ IOChaos 是 Chaos Mesh 中的一种故障类型。通过创建 IOChaos 类型的
 | mode | string | 指定实验的运行方式，可选择的方式包括：`one`（表示随机选出一个符合条件的 Pod）、`all`（表示选出所有符合条件的 Pod）、`fixed`（表示选出指定数量且符合条件的 Pod）、`fixed-percent`（表示选出占符合条件的 Pod 中指定百分比的 Pod）、`random-max-percent`（表示选出占符合条件的 Pod 中不超过指定百分比的 Pod） | 无 | 是 | `one` |
 | selector | struct | 指定注入故障的目标 Pod，详情请参考[定义实验范围](./define-chaos-experiment-scope.md) | 无 | 是 |  |
 | value | string | 取决于 `mode` 的配置，为 `mode` 提供对应的参数。例如，当你将 `mode` 配置为 `fixed-percent` 时，`value` 用于指定 Pod 的百分比 | 无 | 否 | 1 |
-| volumePath | string | volume 在目标容器内的挂载点，必须为挂载的根目录 |  | 是 | /var/run/etcd |
+| volumePath | string | 目标容器内卷的挂载根目录，不能为空。 |  | 是 | /var/run/etcd |
 | path | string | 注入错误的生效范围，可以是通配符，也可以是单个文件 | 默认对所有文件生效 | 否 | /var/run/etcd/\*_/_ |
 | methods | []string | 需要注入故障的文件系统调用类型，具体支持的类型见[附录 A](#附录-amethods-类型) | 所有类型 | 否 | READ |
-| percent | int | 每次操作发生故障的概率，单位为% | 100 | 否 | 100 |
+| percent | int | 每次操作注入故障的概率，取值为 0 到 100。从 2.8.10 开始，显式设置 `0` 表示不注入故障，省略此字段时默认为 `100`。 | 100 | 否 | 100 |
 | containerNames | []string | 指定注入的容器名 |  | 否 |  |
 | duration | string | 指定具体实验的持续时间 |  | 是 | 30s |
 
@@ -299,6 +305,7 @@ IOChaos 是 Chaos Mesh 中的一种故障类型。通过创建 IOChaos 类型的
 - getlk
 - setlk
 - bmap
+- ioctl（从 2.8.10 开始，仅支持只读命令 `FS_IOC_GETFLAGS`、`FS_IOC_GETVERSION`、`FS_IOC_FSGETXATTR` 和 `FS_IOC_GETFSLABEL`）
 
 详见 [fuser::Filesystem](https://docs.rs/fuser/0.7.0/fuser/trait.Filesystem.html)
 

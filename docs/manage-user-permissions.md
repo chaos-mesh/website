@@ -44,6 +44,8 @@ Currently, Chaos Mesh provides the following user roles:
 - `Manager`: has full permissions to create, view, update and delete chaos experiments.
 - `Viewer`: has the permission to view chaos experiments only.
 
+In Chaos Mesh 2.8.10 and later, if security mode is enabled and the user needs to run physical machine experiments, select **Manager** and check **Allow physical machine operations**. This grants cluster-wide `use` permission on `physicalmachinechaos` in the `chaos-mesh.org` API group, even for a namespace-scoped account.
+
 ### Generate the permission
 
 Once the permission scope and user role have been defined, the Dashboard will display the corresponding RBAC configuration in the Token Generator. For example, the permission for a manager with the `default` namespace will look like this:

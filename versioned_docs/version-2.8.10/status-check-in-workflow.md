@@ -38,6 +38,14 @@ In the configuration, you can see a `StatusCheck` node with `HTTP` type. The `de
 
 When Workflow runs to this `StatusCheck` node, the specified status check would be executed every second. The status check uses the `GET` method to send an HTTP request to the URL `http://123.123.123.123`. If the response is returned within 1 second and the status code is `200`, this execution succeeds, otherwise it fails.
 
+In Chaos Mesh 2.8.10 and later, you can also check the response body. For example, if a health endpoint returns HTTP `200` even when the service is unhealthy, use the following criteria to check the status code and the `status` field together. In the CEL expression, `response` is the decoded JSON body.
+
+```yaml
+criteria:
+  statusCode: '200'
+  expression: 'response.status == "ok"'
+```
+
 ## Status Check results
 
 Each execution of the status check produces an `execution result`, either `Success` or `Failure`. Because a single `execution result` may not reflect the real situation of the system, due to fluctuations in certain conditions, the final `status check result` is not determined based on a single `execution result`.
@@ -204,3 +212,4 @@ For more information about Workflow and Template, refer to [Create Chaos Mesh Wo
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
 | statusCode | `string` | The expected http status code for the request. A statusCode string could be a single code (e.g. `200`), or an inclusive range (e.g. `200-400`, both `200` and `400` are included). | None | Yes | `200` |
+| expression | `string` | In Chaos Mesh 2.8.10 and later, a CEL expression can check the JSON response body. The check passes only if the status code matches and the expression returns `true`. | None | No | `response.status == "ok"` |

@@ -15,6 +15,12 @@ IOChaos is a type of fault in Chaos Mesh. By creating an IOChaos experiment, you
 
 For specific features, refer to [Create experiments using the YAML files](#create-experiments-using-the-yaml-files).
 
+:::info
+
+Chaos Mesh 2.8.10 adds IOChaos support for ARM64 nodes.
+
+:::
+
 ## Notes
 
 1. Before creating an IOChaos experiment, make sure there is no Control Manager of Chaos Mesh running on the target Pod.
@@ -180,10 +186,10 @@ For specific features, refer to [Create experiments using the YAML files](#creat
 | mode | string | Specifies the mode of the experiment. The mode options include `one` (selecting a Pod at random), `all` (selecting all eligible Pods), `fixed` (selecting a specified number of eligible Pods), `fixed-percent` (selecting a specified percentage of the eligible Pods), and `random-max-percent` (selecting the maximum percentage of the eligible Pods). | None | Yes | `one` |
 | selector | struct | Specifies the target Pod. For details, refer to [Define the experiment scope](./define-chaos-experiment-scope.md). | None | Yes |  |
 | value | string | Provides parameters for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of Pods. |  | No | 1 |
-| volumePath | string | The mount point of volume in the target container. Must be the root directory of the mount. |  | Yes | /var/run/etcd |
+| volumePath | string | Root of the volume mount in the target container. This path cannot be empty. |  | Yes | /var/run/etcd |
 | path | string | The valid range of fault injections, either a wildcard or a single file. | Valid for all files by default | No | /var/run/etcd/\*_/_ |
-| methods | []string | Type of the file system call that requires injecting fault. For more information about supported types, refer to [Appendix A](#appendix-a: methods-type). | All Types | No | READ |
-| percent | int | Probability of failure per operation, in %. | 100 | No | 100 |
+| methods | []string | Type of the file system call that requires injecting fault. For more information about supported types, refer to [Appendix A](#appendix-a-methods-type). | All Types | No | READ |
+| percent | int | Probability of injection per operation, from 0 to 100 percent. In 2.8.10 and later, setting `0` disables injection. Omitting the field defaults to `100`. | 100 | No | 100 |
 | containerNames | []string | Specifies the name of the container into which the fault is injected. |  | No |  |
 | duration | string | Specifies the duration of the experiment. |  | Yes | 30s |
 
@@ -295,6 +301,7 @@ If you are not sure about the effect of a certain Chaos, you can use [toda](http
 - getlk
 - setlk
 - bmap
+- ioctl (since 2.8.10, limited to the read-only commands `FS_IOC_GETFLAGS`, `FS_IOC_GETVERSION`, `FS_IOC_FSGETXATTR`, and `FS_IOC_GETFSLABEL`)
 
 For more information, refer to [fuser::Filesystem](https://docs.rs/fuser/0.7.0/fuser/trait.Filesystem.html).
 

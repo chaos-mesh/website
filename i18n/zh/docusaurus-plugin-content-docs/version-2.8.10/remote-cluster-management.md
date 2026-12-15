@@ -43,7 +43,7 @@ spec:
 | namespace | string | 表示在远程集群中安装 Chaos Mesh 组件的命名空间 | 无 | 是 | chaos-mesh |
 | version | string | 在远程集群中安装 Chaos Mesh 的版本 | 无 | 是 | 2.6.2 |
 | kubeConfig.secretRef.name | string | 用于存储远程集群的 kubeconfig 的 secret 的名称。该 kubeconfig 将用于安装 chaos-mesh 组件并注入故障 | 无 | 是 | `remote-chaos-mesh.kubeconfig` |
-| kubeConfig.secretRef.namespace | string | kubeconfig secret 所在的命名空间名称。 | 无 | 是 | `default` |
+| kubeConfig.secretRef.namespace | string | 存放 kubeconfig Secret 的命名空间。从 2.8.10 开始，若 `clusterScoped=false`，只能选择 Chaos Mesh 的安装命名空间或 `controllerManager.targetNamespace` 指定的命名空间。 | 无 | 是 | `default` |
 | kubeConfig.secretRef.key | string | secret 中 kubeconfig 所在的键。 | 无 | 是 | `kubeconfig` |
 | configOverride | string | 在安装或升级期间传递的 Helm 值 | 无 | 否 | `{"dashboard":{"create":true}}` |
 

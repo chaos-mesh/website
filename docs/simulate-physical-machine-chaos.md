@@ -6,6 +6,8 @@ This document describes how to create PhysicalMachineChaos (physical machine cha
 
 ## Introduction to PhysicalMachineChaos
 
+Starting with Chaos Mesh 2.8.10, security mode requires physical machine operators to have cluster-wide `use` permission on `physicalmachinechaos` in the `chaos-mesh.org` API group. See [Manage User Permissions](./manage-user-permissions.md). If you manage RBAC yourself, grant the controller cluster-wide `use` on both `physicalmachinechaos` and `workflownodes` in that group.
+
 You can use PhysicalMachineChaos to simulate the faults of network, disk, pressure, JVM, time, and others in physical or virtual machines. Before using PhysicalMachineChaos provided by Chaos Mesh, you need to deploy Chaosd in your physical or virtual machines. Chaosd is released separately from Chaos Mesh. The following table lists the corresponding Chaosd version for each Chaos Mesh minor version:
 
 | Chaos Mesh version | Chaosd version   |

@@ -39,6 +39,8 @@ Chaos Mesh 允许关闭权限验证功能，如何关闭请参阅[开启或关�
    - Manager：拥有混沌实验的创建、查看、更新、删除等所有权限。
    - Viewer：只拥有混沌实验的查看权限。
 
+   从 Chaos Mesh 2.8.10 开始，启用安全模式时，如需操作物理机，请选择 **Manager** 并勾选**允许物理机操作**。即使选择了单个命名空间，该选项也会在集群范围内授予对 `chaos-mesh.org` API 组中 `physicalmachinechaos` 资源的 `use` 权限。
+
 3. 生成 RBAC 配置
 
    在确定了所创建权限的范围和角色后，Dashboard 页面上会显示对应的 RBAC 配置。例如， `default` namespace 下 Manager 角色的 RBAC 配置如下所示：
