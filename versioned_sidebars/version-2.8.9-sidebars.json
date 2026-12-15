@@ -15,7 +15,6 @@
           "label": "Installation and Deployment",
           "collapsed": false,
           "items": [
-            "quick-start",
             "production-installation-using-helm",
             "offline-installation",
             "uninstallation",
@@ -23,7 +22,8 @@
               "type": "link",
               "label": "Supported Releases",
               "href": "/supported-releases"
-            }
+            },
+            "quick-start"
           ]
         },
         "chaos-daemon-privileged-mode",
