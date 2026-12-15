@@ -6,7 +6,7 @@ title: 定义调度规则
 
 本文档主要介绍如何在 Chaos Mesh 中创建定时任务，从而在固定的时间（或根据固定的时间间隔）自动新建混沌实验。
 
-在 Kubernetes 中，Chaos Mesh 使用 `Schedule` 对象来描述定时任务。
+在 Kubernetes 中，Chaos Mesh 使用 `Schedule` 对象来描述定时任务。如果要定时运行整个工作流，参见[定时运行工作流](schedule-a-workflow.md)。
 
 :::info
 
@@ -201,7 +201,7 @@ spec:
 
 ### 暂停定时任务
 
-与 `CronJob` 不同，暂停一个 `Schedule` 不仅仅会阻止它创建新的实验，也会暂停已创建的实验。
+暂停 `Schedule` 后，Chaos Mesh 会停止创建新的实验或工作流。如果调度的是单个实验，已创建的实验也会暂停。如果调度的是工作流，已经启动的工作流会继续运行。
 
 如果你暂时不想再通过定时任务来创建混沌实验，需要为该 `Schedule` 对象添加 `experiment.chaos-mesh.org/pause=true` 注解。可以使用 `kubectl` 命令行工具添加注解：
 

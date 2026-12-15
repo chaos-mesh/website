@@ -1,5 +1,6 @@
 ---
-title: Send HTTP Requests on Workflow
+id: send-http-request-on-workflow
+title: Send HTTP Requests in a Workflow
 ---
 
 Chaos Mesh Workflow provides a `Task` node to support any workload, whose function is similar to that of a Kubernetes `Job`. To provide a better user experience, Chaos Dashboard provides a template based on `Task`. With this template, you can easily create HTTP requests in WebUI. This document describes how to create an HTTP request through Chaos Dashboard.
