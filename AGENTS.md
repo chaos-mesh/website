@@ -22,7 +22,7 @@ For admonitions, use `:::info` for general supplementary information and do not 
 
 ## Validation
 
-Run `pnpm build` and review link warnings. Preview changed pages in the affected versions and locales, checking navigation, anchors, images, and rendered examples. CI builds pull requests targeting `master` and checks links in changed Markdown files. The project has no configured unit test suite or coverage threshold.
+Run `pnpm build` and review link warnings. Preview changed pages in the affected versions and locales, checking navigation, anchors, images, and rendered examples. CI builds pull requests targeting `master` unless only `README.md` changes. The project has no configured unit test suite or coverage threshold.
 
 ## Commits and Pull Requests
 
