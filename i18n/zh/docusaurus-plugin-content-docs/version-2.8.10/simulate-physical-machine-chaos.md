@@ -245,7 +245,10 @@ stress-mem:
 
 #### 网卡中断和网络洪泛
 
-使用 `network-down` 或 `network-flood` 时，在对应操作的配置块中指定正的 `duration`。顶层 `spec.duration` 单独控制实验的生命周期。`network-flood` 的时长至少为 `10ms`，还需指定单个目标 IP、`1` 到 `65535` 之间的端口和正速率 `rate`（例如 `10M`）。
+在操作对应的配置块中指定正的 `duration`。顶层 `spec.duration` 单独控制实验的生命周期。
+
+- 使用 `network-down` 时，用 `device` 指定网卡名称，例如 `eth0`。
+- 使用 `network-flood` 时，`duration` 至少为 `10ms`。用 `ip-address` 指定单个目标 IP，将 `port` 设为 `"1"` 到 `"65535"` 之间的字符串（例如 `port: "5001"`），并指定正速率 `rate`（例如 `10M`）。用正整数 `parallel` 指定并行流数量，默认值为 `1`。
 
 #### DNS 故障
 

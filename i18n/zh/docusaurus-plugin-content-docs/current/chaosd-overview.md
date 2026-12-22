@@ -21,7 +21,7 @@ title: Chaosd 组件简介
 | `stress`       | CPU 和内存压力。                                                                    |
 | `disk`         | 磁盘读负载、写负载和磁盘填充。                                                      |
 | `host`         | 关机和重启。                                                                        |
-| `jvm`          | 方法延迟、修改返回值、抛出异常、压力、垃圾回收和 Byteman 规则。                     |
+| `jvm`          | 方法延迟、修改返回值、抛出异常、压力、垃圾回收、Byteman 规则和 MySQL 客户端故障。   |
 | `clock`        | 目标进程的时间偏移。                                                                |
 | `kafka`        | 磁盘填充、消息洪泛和 broker I/O 故障。                                              |
 | `redis`        | Sentinel 故障和缓存故障。                                                           |

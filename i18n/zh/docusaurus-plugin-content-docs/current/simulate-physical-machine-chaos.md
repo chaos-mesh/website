@@ -187,7 +187,7 @@ EOF
 
 模拟内存压力场景，将 action 设置为 "stress-mem"，对应的配置可参考[模拟内存压力相关参数说明](simulate-heavy-stress-in-physical-nodes.md#模拟内存压力相关参数说明)。
 
-请用 `100MiB` 等固定容量指定内存总量 `size`。不支持百分比。使用 `workers` 指定共同分配该容量的 worker 数量（默认 `1`），使用 `time` 指定达到该容量所需的时间（默认 `0s`）。迁移时请移除非空的 `options`。
+请用 `100MiB` 等固定容量指定内存总量 `size`。不支持百分比。使用 `workers` 指定共同分配该容量的 worker 数量（默认 `1`），使用 `time` 指定达到该容量所需的时间（默认 `0s`）。`workers` 必须为正整数，每个 worker 至少分到 1 字节。`time` 必须为非负时长。迁移时请移除非空的 `options`。
 
 `spec` 配置片段示例
 
@@ -247,7 +247,10 @@ stress-mem:
 
 #### 网卡中断和网络洪泛
 
-使用 `network-down` 或 `network-flood` 时，在对应操作的配置块中指定正的 `duration`。顶层 `spec.duration` 单独控制实验的生命周期。`network-flood` 的时长至少为 `10ms`，还需指定单个目标 IP、`1` 到 `65535` 之间的端口和正速率 `rate`（例如 `10M`）。
+在操作对应的配置块中指定正的 `duration`。顶层 `spec.duration` 单独控制实验的生命周期。
+
+- 使用 `network-down` 时，用 `device` 指定网卡名称，例如 `eth0`。
+- 使用 `network-flood` 时，`duration` 至少为 `10ms`。用 `ip-address` 指定单个目标 IP，将 `port` 设为 `"1"` 到 `"65535"` 之间的字符串（例如 `port: "5001"`），并指定正速率 `rate`（例如 `10M`）。用正整数 `parallel` 指定并行流数量，默认值为 `1`。
 
 #### DNS 故障
 

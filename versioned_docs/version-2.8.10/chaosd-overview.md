@@ -21,7 +21,7 @@ The CLI supports the following fault types. Run `chaosd attack <command> --help`
 | `stress` | CPU and memory pressure. |
 | `disk` | Read load, write load, and disk fill. |
 | `host` | Shutdown and reboot. |
-| `jvm` | Method latency, return values, exceptions, stress, garbage collection, and Byteman rules. |
+| `jvm` | Method latency, return values, exceptions, stress, garbage collection, Byteman rules, and MySQL client faults. |
 | `clock` | Time offsets in a target process. |
 | `kafka` | Disk fill, message flood, and broker I/O faults. |
 | `redis` | Sentinel faults and cache faults. |

@@ -245,7 +245,10 @@ Specify `device` and at least one of `ip-address` and `hostname`. Set `direction
 
 #### Network down and network flood
 
-For `network-down` and `network-flood`, specify a positive `duration` inside the action block. The top-level `spec.duration` controls the experiment lifecycle separately. For `network-flood`, use at least `10ms`, one destination IP, a port from `1` to `65535` and a positive `rate` such as `10M`.
+Set a positive `duration` in the action block. The top-level `spec.duration` controls the experiment lifecycle separately.
+
+- For `network-down`, specify the interface in `device`, for example `eth0`.
+- For `network-flood`, set `duration` to at least `10ms`. Specify one destination IP in `ip-address`, a string `port` from `"1"` to `"65535"` (for example, `port: "5001"`), and a positive `rate` such as `10M`. To use multiple streams, set `parallel` to a positive integer. It defaults to `1`.
 
 #### DNS fault
 
