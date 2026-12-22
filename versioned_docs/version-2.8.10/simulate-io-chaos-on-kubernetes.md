@@ -191,7 +191,7 @@ Chaos Mesh 2.8.10 adds IOChaos support for ARM64 nodes.
 | methods | []string | Type of the file system call that requires injecting fault. For more information about supported types, refer to [Appendix A](#appendix-a-methods-type). | All Types | No | READ |
 | percent | int | Probability of injection per operation, from 0 to 100 percent. In 2.8.10 and later, setting `0` disables injection. Omitting the field defaults to `100`. | 100 | No | 100 |
 | containerNames | []string | Specifies the name of the container into which the fault is injected. |  | No |  |
-| duration | string | Specifies the duration of the experiment. |  | Yes | 30s |
+| duration | string | Specifies the duration of the experiment. |  | No | 30s |
 
 #### Fields related to action
 
@@ -205,9 +205,9 @@ The following are specific information about fields corresponding to action:
 
 - fault
 
-  | Parameter | Type | Description           | Default value | Required | Example |
-  | --------- | ---- | --------------------- | ------------- | -------- | ------- |
-  | errno     | int  | returned error number |               | Yes      | 22      |
+  | Parameter | Type | Description                      | Default value | Required | Example |
+  | --------- | ---- | -------------------------------- | ------------- | -------- | ------- |
+  | errno     | int  | Positive error number to return. |               | Yes      | 22      |
 
   For common error numbers, see [Appendix B](#appendix-b-common-error-numbers).
 

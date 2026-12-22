@@ -59,9 +59,9 @@ The fields in the YAML configuration file are described in the following table:
 
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
-| duration | string | Specifies the duration of the experiment. | None | Yes | `30s` |
-| stressors | [Stressors](#stressors) | Specifies the stress on CPU or memory. | None | No |  |
-| stressngStressors | string | Specifies the stress-ng parameter to reach richer stress injection | None | No | `--clone 2` |
+| duration | string | Specifies the duration of the experiment. | None | No | `30s` |
+| stressors | [Stressors](#stressors) | Specifies the stress on CPU or memory. | None | If `stressngStressors` is empty |  |
+| stressngStressors | string | Specifies the stress-ng parameter to reach richer stress injection | None | If `stressors` is omitted | `--clone 2` |
 | mode | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random Pod), `all` (selecting all eligible Pods), `fixed` (selecting a specified number of eligible Pods), `fixed-percent` (selecting a specified percentage of Pods from the eligible Pods), and `random-max-percent` (selecting the maximum percentage of Pods from the eligible Pods). | None | Yes | `one` |
 | value | string | Provides a parameter for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of Pods. | None | No | 1 |
 | containerNames | []string | Specifies the name of the container into which the fault is injected. | None | No | `["nginx"]` |

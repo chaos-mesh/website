@@ -30,7 +30,7 @@ chaosd attack file append -h
 
 | Configuration item | Abbreviation | Description | Value |
 | :-- | :-- | :-- | :-- |
-| `count` | c | The number of times to write the data | int, default `1` |
+| `count` | c | The number of times to write the data | Positive integer. Defaults to `1`. |
 | `data` | d | The data to be written to the file | string, such as `"test"`, required |
 | `file-name` | f | The path of the file to which the data is written | string, such as `"/tmp/test.txt"`, required |
 
@@ -56,8 +56,8 @@ chaosd attack file create -h
 
 | Configuration item | Abbreviation | Description | Value |
 | :-- | :-- | :-- | :-- |
-| `dir-name` | d | The name of the directory to be created | string, such as `"/tmp/test"`. You must set either `dir-name` or `file-name`. |
-| `file-name` | f | The name of the file to be created | string, such as `"/tmp/test.txt"`. You must set either `dir-name` or `file-name`. |
+| `dir-name` | d | The name of the directory to be created | String. Specify exactly one of `dir-name` and `file-name`. |
+| `file-name` | f | The name of the file to be created | String. Specify exactly one of `dir-name` and `file-name`. |
 
 #### Example for creating a file using the command-line mode
 
@@ -81,8 +81,8 @@ chaosd attack file delete -h
 
 | Configuration item | Abbreviation | Description | Value |
 | :-- | :-- | :-- | :-- |
-| `dir-name` | d | The name of the directory to be deleted | string, such as `"/tmp/test"`. You must set either `dir-name` or `file-name`. |
-| `file-name` | f | The name of the file to be deleted | string, such as `"/tmp/test.txt"`. You must set either `dir-name` or `file-name`. |
+| `dir-name` | d | The name of the directory to be deleted | String. Specify exactly one of `dir-name` and `file-name`. |
+| `file-name` | f | The name of the file to be deleted | String. Specify exactly one of `dir-name` and `file-name`. |
 
 #### Example for deleting a file using the command-line mode
 
@@ -107,7 +107,7 @@ chaosd attack file modify -h
 | Configuration item | Abbreviation | Description | Value |
 | :-- | :-- | :-- | :-- |
 | `file-name` | f | The name of the file whose permissions are to be modified | string, such as `"/tmp/test.txt"`, required |
-| `privilege` | p | The new file permissions | uint32, such as `777`, required |
+| `privilege` | p | The new file permissions | Required. Use nonzero octal permission digits up to `7777`, such as `644`. Omit the leading zero. |
 
 #### Example for modifying file permissions using the command-line mode
 
@@ -158,7 +158,7 @@ chaosd attack file replace -h
 | :-- | :-- | :-- | :-- |
 | `dest-string` | d | The value to replace the content in the file with | string, such as `"text"`, required |
 | `file-name` | f | The name of the file whose content is to be replaced | string, such as `"/tmp/test.txt"`, required |
-| `line` | l | The line of the file to replace | int, default `0`, which means replacing the data in all lines that match `origin-string` |
+| `line` | l | The line of the file to replace | Non-negative integer. The default `0` replaces matches on all lines. |
 | `origin-string` | o | The data in the file to be replaced | string, such as `"test"`, required |
 
 #### Example for replacing file data using the command-line mode

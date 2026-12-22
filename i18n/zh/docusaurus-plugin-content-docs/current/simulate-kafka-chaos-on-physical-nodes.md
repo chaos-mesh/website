@@ -18,7 +18,7 @@ title: 模拟 Kafka 故障
 
 将 `spec.action` 设置为 `kafka-fill`、`kafka-flood` 或 `kafka-io`，并将故障参数填写在同名配置块中。例如，`kafka-io` 的参数应填写在 `spec.kafka-io` 中。
 
-三种行为都需要指定 Kafka broker 的 `host` 和 `port`，以及要注入故障的 `topic`。`port` 必须大于 `0`。如果 broker 需要认证，还需同时设置 `username`、`password` 和 `authMechanism`。支持的认证机制为 `sasl/plain`、`sasl/scram-sha-256` 和 `sasl/scram-sha-512`。 设置 `username` 时必须同时设置 `authMechanism`。
+三种行为都需要指定 Kafka broker 的 `host` 和 `port`，以及要注入故障的 `topic`。`port` 的范围为 `1` 到 `65535`。如果 broker 需要认证，还需同时设置 `username`、`password` 和 `authMechanism`。支持的认证机制为 `sasl/plain`、`sasl/scram-sha-256` 和 `sasl/scram-sha-512`。设置 `username` 时必须同时设置 `authMechanism`。
 
 除上述连接参数外，各行为还需要以下配置。
 
@@ -27,6 +27,8 @@ title: 模拟 Kafka 故障
 | `kafka-fill` | `messageSize` 指定每条消息的字节数，且必须大于 `0`。`maxBytes` 也必须大于 `0`。还需指定重新加载 Kafka 配置的 `reloadCommand`，以及 Chaosd 所在机器上已存在的 broker 配置文件 `configFile`。 |
 | `kafka-flood` | `messageSize` 指定每条消息的字节数，且必须大于 `0`。`threads` 指定工作线程数，也必须大于 `0`。 |
 | `kafka-io` | `configFile` 必须指向 Chaosd 所在机器上已存在的 broker 配置文件。`nonReadable` 和 `nonWritable` 中至少有一个必须为 `true`。 |
+
+对于 `kafka-fill` 和 `kafka-io`，`configFile` 必须指向 Chaosd 可读取的普通文件。
 
 ## 示例
 

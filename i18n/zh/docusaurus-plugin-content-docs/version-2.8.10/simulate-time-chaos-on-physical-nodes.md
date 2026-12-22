@@ -28,13 +28,15 @@ curl -X POST 172.16.112.130:31767/api/attack/clock -H "Content-Type:application/
 
 :::
 
+arm64 不支持时间偏移故障。在支持该功能的 Linux 主机上，请指定目标进程的 PID。
+
 ## 模拟时间故障相关参数说明
 
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | --- | --- | --- | --- | --- | --- |
-| time-offset | — | time-offset | 指定时间的偏移量。 | string 类型 | 例如：`-5m`，必须配置 |
-| clock-ids-slice | — | clock-ids-slice | 指定时间偏移作用的时钟，多个时钟 ID 以逗号分隔，详见 [clock_gettime documentation](https://man7.org/linux/man-pages/man2/clock_gettime.2.html)。 | string 类型 | 默认值为 `"CLOCK_REALTIME"` |
-| pid | — | pid | 进程的标识符。 | int 类型 | 必须配置 |
+| time-offset | — | time-offset | 指定时间的偏移量。 | string 类型 | 必填。使用 Go 时长格式，可为负数，例如 `-5m` 或 `11s`。 |
+| clock-ids-slice | — | clock-ids-slice | 指定时间偏移作用的时钟，多个时钟 ID 以逗号分隔，详见 [clock_gettime documentation](https://man7.org/linux/man-pages/man2/clock_gettime.2.html)。 | string 类型 | 默认为 `CLOCK_REALTIME`。显式指定时，列表不能为空。 |
+| pid | — | pid | 进程的标识符。 | int 类型 | 必填。使用正整数 PID。 |
 
 ## 使用命令行模式模拟时间故障场景
 

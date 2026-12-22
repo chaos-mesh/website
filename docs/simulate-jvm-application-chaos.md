@@ -128,7 +128,7 @@ You can see that `helloworld` outputs a line of `Hello World` every second, and 
      action: return
      class: Main
      method: getnum
-     value: '9999'
+     returnValue: '9999'
      mode: all
      selector:
        namespaces:
@@ -194,7 +194,7 @@ For different `action` values, there are different configuration items that can 
 | --- | --- | --- | --- |
 | `class` | string | The name of the Java class | Yes |
 | `method` | string | The name of the method | Yes |
-| `value` | string | Specifies the return value of the method. Currently, the item can be numeric and string types. If the item (return value) is string, double quotes are required, like "chaos". | Yes |
+| `returnValue` | string | Specifies the return value of the method. Currently, the item can be numeric and string types. If the item (return value) is string, double quotes are required, like "chaos". | Yes |
 | `port` | int | The port ID attached to the Java process agent. The faults are injected into the Java process through this ID. | No |
 
 ### Parameters for `exception`
@@ -210,8 +210,8 @@ For different `action` values, there are different configuration items that can 
 
 | Parameter | Type | Description | Required |
 | --- | --- | --- | --- |
-| `cpuCount` | int | The number of CPU cores used for increasing CPU stress. You must configure one item between `cpu-count` and `mem-type`. | No |
-| `memType` | string | The type of OOM. Currently, both 'stack' and 'heap' OOM types are supported. You must configure one item between `cpu-count` and `mem-type`. | No |
+| `cpuCount` | int | The number of CPU cores used for increasing CPU stress. You must configure one item between `cpuCount` and `memType`. | No |
+| `memType` | string | The type of OOM. Currently, both 'stack' and 'heap' OOM types are supported. You must configure one item between `cpuCount` and `memType`. | No |
 | `port` | int | The port ID attached to the Java process agent. The faults are injected into the Java process through this ID. | No |
 
 ### Parameters for `gc`
@@ -240,7 +240,7 @@ DO
 ENDRULE
 ```
 
-You need to escape the line breaks in the configuration file to the newline character "\n", and use the escaped text as the value of "rule-data" as follows:
+You need to escape the line breaks in the configuration file to the newline character "\n", and use the escaped text as the value of `ruleData` as follows:
 
 ```txt
 \nRULE modify return value\nCLASS Main\nMETHOD getnum\nAT ENTRY\nIF true\nDO return 9999\nENDRULE\n"
@@ -250,7 +250,7 @@ You need to escape the line breaks in the configuration file to the newline char
 
 | Parameter | Type | Description | Required |
 | --- | --- | --- | --- |
-| `mysqlConnectorVersion` | string | The version of the MySQL client (`mysql-connector-java`) used. Set it to `"5"` for the 5.X.X versions, and to `"8"` for the 8.X.X versions. The default value is `"8"`. | No |
+| `mysqlConnectorVersion` | string | Connector/J major version. Specify `"5"` or `"8"`. | Yes |
 | `database` | string | The name of the database to match. The default value is `""`, which matches all databases. | No |
 | `table` | string | The name of the table to match. The default value is `""`, which matches all tables. | No |
 | `sqlType` | string | The type of SQL to match. The available values are `"select"`, `"update"`, `"insert"`, `"replace"`, and `"delete"`. The default value is `""`, which matches all types of SQL. | No |

@@ -45,8 +45,8 @@ Currently, Chaosd does not support recovering keys that have executed `cache-exp
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment | string | Set to `"expiration"` |
-| `addr` | a | addr | The address and port of Redis server into which faults are injected, for example `127.0.0.1:6379` | string | Default value: `""`. |
-| `expiration` | None | expiration | The specified key will be expired after `expiration` arrives | string | Default value: `"0"`. The string must be in the format supported by `time.Duration`. |
+| `addr` | a | addr | The address and port of Redis server into which faults are injected, for example `127.0.0.1:6379` | string | Required. |
+| `expiration` | None | expiration | The specified key will be expired after `expiration` arrives | string | Required. Use a non-negative duration such as `1.5s`. Use `0` for immediate expiration. |
 | `key` | k | key | The key to be expired | string | Default value: `""`, which means the expiration is set for all keys. |
 | `option` | None | option | Additional options for `expiration`. **Only versions of Redis after 7.0.0 support this flag** | string | Default value: `""`. Only NX, XX, GT, and LT are supported. |
 | `password` | p | password | The password to log in to the server | string | Default value: `""`. |
@@ -78,10 +78,10 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment | string | Set to `"cacheLimit"` |
-| `addr` | a | addr | The address and port of Redis server into which faults are injected, such as `127.0.0.1:6379` | string | Default value: `""`. |
+| `addr` | a | addr | The address and port of Redis server into which faults are injected, such as `127.0.0.1:6379` | string | Required. |
 | `password` | p | password | The password to log in to the server | string | Default value: `""`. |
-| `percent` | None | percent | Specifies `maxmemory` as a percentage of the original value | string | Default value: `""`. |
-| `size` | s | cacheSize | Specifies the size of `maxmemory` | string | Default `0`, which means no limitation of memory. |
+| `percent` | None | percent | Specifies `maxmemory` as a percentage of the original value | string | Use a positive percentage such as `50%` or `125%`. The result must be at least one byte. Omit `size`. |
+| `size` | s | cacheSize | Specifies the size of `maxmemory` | string | Specify exactly one of `cacheSize` (CLI `--size`) and `percent`. Use a positive Redis size such as `100mb`, or `"0"` to remove the limit. |
 
 ### Simulate cache limit using the command-line mode
 
@@ -112,9 +112,9 @@ This command will send the specified number of `GET` requests to the Redis serve
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment | string | Set to `"penetration"` |
-| `addr` | a | addr | The address and port of Redis server into which faults are injected, such as `127.0.0.1:6379` | string | Default value: `""`. |
+| `addr` | a | addr | The address and port of Redis server into which faults are injected, such as `127.0.0.1:6379` | string | Required. |
 | `password` | p | password | The password to log in to the server | string | Default value: `""`. |
-| `request-num` | None | requestNum | Specifies the number of requests to be sent to the Redis server | int | Default value: `0`. |
+| `request-num` | None | requestNum | Specifies the number of requests to be sent to the Redis server | int | Required. Use a positive integer. |
 
 ### Simulate cache penetration using the command-line mode
 
@@ -143,9 +143,9 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment | string | Set to `"restart"` |
-| `addr` | a | addr | The address and port of Sentinel into which faults are injected, such as `127.0.0.1:26379` | string | Default value: `""`. |
-| `conf` | c | conf | Specifies the path of Sentinel config file, this file will be used to recover the Sentinel | string | Default value: `""`. |
-| `flush-config` | None | flushConfig | Forces Sentinel to rewrite its configuration on disk, including the current Sentinel state | bool | Default value: `true`. |
+| `addr` | a | addr | The address and port of Sentinel into which faults are injected, such as `127.0.0.1:26379` | string | Required. |
+| `conf` | c | conf | Specifies the path of Sentinel config file, this file will be used to recover the Sentinel | string | Required. Specify a regular file that Chaosd can read and write. |
+| `flush-config` | None | flushConfig | Forces Sentinel to rewrite its configuration on disk, including the current Sentinel state | bool | Defaults to `true`. Use `--flush-config=false` or `"flushConfig":false` to disable. |
 | `password` | p | password | The password to log in to the server | string | Default value: `""`. |
 | `redis-path` | None | redisPath | Specifies the directory containing the `redis-server` executable, such as `/opt/redis/bin`. When empty, Chaosd uses its process `PATH` to find `redis-server` | string | Default value: `""`. |
 
@@ -176,9 +176,9 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment | string | Set to `"stop"` |
-| `addr` | a | addr | The address and port of Sentinel into which faults are injected, such as `127.0.0.1:26379` | string | Default value: `""`. |
-| `conf` | c | conf | Specifies the path of Sentinel configuration file, which is used to recover the Sentinel | string | Default value: `""`. |
-| `flush-config` | None | flushConfig | Forces Sentinel to rewrite its configuration on disk, including the current Sentinel state | bool | Default value: `true`. |
+| `addr` | a | addr | The address and port of Sentinel into which faults are injected, such as `127.0.0.1:26379` | string | Required. |
+| `conf` | c | conf | Specifies the path of Sentinel configuration file, which is used to recover the Sentinel | string | Required. Specify a regular file that Chaosd can read and write. |
+| `flush-config` | None | flushConfig | Forces Sentinel to rewrite its configuration on disk, including the current Sentinel state | bool | Defaults to `true`. Use `--flush-config=false` or `"flushConfig":false` to disable. |
 | `password` | p | password | The password to log in to the server | string | Default value: `""`. |
 | `redis-path` | None | redisPath | Specifies the directory containing the `redis-server` executable, such as `/opt/redis/bin`. When empty, Chaosd uses its process `PATH` to find `redis-server` | string | Default value: `""`. |
 
@@ -215,6 +215,8 @@ Before creating an experiment, configure Chaosd and target machines as described
 Set `spec.action` to `redis-expiration`, `redis-penetration`, `redis-cacheLimit`, `redis-restart`, or `redis-stop`, and place the fault parameters in the matching configuration block.
 
 For `redis-restart` and `redis-stop`, `redisPath` is a string that specifies the directory containing `redis-server`, such as `/opt/redis/bin`. If the field is omitted or empty, Chaosd finds `redis-server` through its process `PATH`.
+
+In Chaos Mesh 2.8.10 the controller omits `flushConfig: false` when sending the request. Chaosd v1.7.1 then uses `true`. If you must disable the rewrite, use Chaosd directly.
 
 :::warning
 

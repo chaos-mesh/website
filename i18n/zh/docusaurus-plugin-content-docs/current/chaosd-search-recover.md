@@ -44,9 +44,11 @@ chaosd search --help
 chaosd search --status scheduled
 ```
 
+在 Chaosd v1.7.1 中，使用 `chaosd search <UID>` 查询单个实验时，请省略 `--all`、状态和类型筛选、分页及排序参数。可以保留 `--limit=0` 和 `--asc=false` 等默认值。查询列表时，请省略 UID，并指定 `--all`、`--kind` 或 `--status`。
+
 ### 使用服务模式查找实验
 
-目前，服务模式只支持查找出所有的实验。你可以通过访问 Chaosd 服务的 `/api/experiments/` 路径来获取数据。
+使用 `GET /api/experiments/` 列出实验。在 Chaosd v1.7.1 中，可使用 `GET /api/experiments/<UID>/runs` 查看定时实验的各次执行记录。将 `<UID>` 替换为实验的 UID。
 
 #### 示例
 

@@ -149,7 +149,7 @@ spec:
 
 ### `startingDeadlineSeconds` 字段
 
-`startingDeadlineSeconds` 默认值为 `nil`。
+省略 `spec.startingDeadlineSeconds` 时使用默认值 `nil`，设置时必须为正整数。
 
 在 `startingDeadlineSeconds` 为 `nil` 时，Chaos Mesh 将检查从上一次调度发生到当前时间为止，期间是否有错过的实验（这种情况在用户关闭 Chaos Mesh、长期暂停 Schedule、设置 `concurrencyPolicy` 为 `Forbid` 时可能发生）。
 
@@ -182,6 +182,8 @@ spec:
 ### 定义实验
 
 在 `Schedule` 中需要使用两个字段来定义实验的具体内容。`type` 字段和 `*Chaos` 字段。其中 `type` 字段用于指定实验类型，`*Chaos` 字段用于描述实验内容。通常来说，`type` 字段的内容为大驼峰，例如 `NetworkChaos`、`PodChaos`、`IOChaos`；而 `*Chaos` 的键为与之对应的小驼峰，如 `networkChaos`, `podChaos`, `ioChaos`。`*Chaos` 的键为对应实验类型的 `spec`，详见个实验类型的文档。
+
+调度 [PhysicalMachineChaos](simulate-physical-machine-chaos.md) 时，将 `spec.type` 设为 `PhysicalMachineChaos`，并将实验配置写在 `spec.physicalmachineChaos` 中。注意 `machine` 的首字母为小写。提交时，Chaos Mesh 会校验内嵌模板。实验模板中必须省略 `uid`，以便每次执行时生成新的 UUID。
 
 ## 使用 Dashboard 创建 Schedule 调度规则
 

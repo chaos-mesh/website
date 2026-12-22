@@ -182,12 +182,14 @@ It is flexible to create a workflow using a YAML file and `kubectl`. You can nes
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
 | name | string | The name of the template, which needs to meet the DNS-1123 requirements. | None | Yes | any-name |
-| type | string | Type of template. Value options are Task, Serial, Parallel, Suspend, Schedule, AWSChaos, DNSChaos, GCPChaos, HTTPChaos, IOChaos, JVMChaos, KernelChaos, NetworkChaos, PodChaos, StressChaos, TimeChaos, and StatusCheck. | None | Yes | PodChaos |
-| deadline | string | The duration of the template. | None | No | '5m30s' |
+| templateType | string | Template type. Choose one of `Task`, `Serial`, `Parallel`, `Suspend`, `Schedule`, `StatusCheck`, `AWSChaos`, `AzureChaos`, `BlockChaos`, `DNSChaos`, `GCPChaos`, `HTTPChaos`, `IOChaos`, `JVMChaos`, `KernelChaos`, `NetworkChaos`, `PhysicalMachineChaos`, `PodChaos`, `StressChaos`, `TimeChaos`. | None | Yes | PodChaos |
+| deadline | string | Time limit for the node. | None | For `Suspend` | '5m30s' |
 | children | []string | Declares the subtasks under this template. You need to configure this field when the type is `Serial` or `Parallel`. | None | No | - ["any-chaos-1", "another-serial-2", "any-schedule"] |
 | task | Task | Configures the customized task. You need to configure this field when the type is `Task`. See the [Task field description](#task-field-description) for details. | None | No |  |
 | conditionalBranches | []ConditionalBranch | Configures the conditional branch which executes after customized task. You can configure this field when the type is `Task`. See the [Conditional branch field description](#conditionalbranch-field-description) for details. | None | No |  |
 | awsChaos | object | Configures AWSChaos. You need to configure this field when the type is `AWSChaos`. See the [Simulate AWS Faults](simulate-aws-chaos.md) document for details. | None | No |  |
+| azureChaos | object | Configuration for [AzureChaos](simulate-azure-chaos.md). | None | For `AzureChaos` |  |
+| blockChaos | object | Configuration for [BlockChaos](simulate-block-chaos-on-kubernetes.md). | None | For `BlockChaos` |  |
 | dnsChaos | object | Configures DNSChaos. You need to configure this field when the type is `DNSChaos`. See the [Simulate DNS Faults](simulate-dns-chaos-on-kubernetes.md) document for details. | None | No |  |
 | gcpChaos | object | Configures GCPChaos. You need to configure this field when the type is `GCPChaos`. See the [Simulate GCP Faults](simulate-gcp-chaos.md) document for details. | None | No |  |
 | httpChaos | object | Configures HTTPChaos. You need to configure this field when the type is `HTTPChaos`. See the [Simulate HTTP Faults](simulate-http-chaos-on-kubernetes.md) document for details. | None | No |  |
@@ -195,6 +197,7 @@ It is flexible to create a workflow using a YAML file and `kubectl`. You can nes
 | jvmChaos | object | Configures JVMChaos. You need to configure this field when the type is `JVMChaos`. See the [Simulate JVM Application Faults](simulate-jvm-application-chaos.md) document for details. | None | No |  |
 | kernelChaos | object | Configure KernelChaos. You need to configure this field when the type is `KernelChaos`. See the [Simulate Kernel Faults](simulate-kernel-chaos-on-kubernetes.md) document for details. | None | No |  |
 | networkChaos | object | Configures NetworkChaos. You need to configure this field when the type is `NetworkChaos`. See the [Simulate Network Faults](simulate-network-chaos-on-kubernetes.md) document for details. | None | No |  |
+| physicalmachineChaos | object | Configuration for [PhysicalMachineChaos](simulate-physical-machine-chaos.md). | None | For `PhysicalMachineChaos` |  |
 | podChaos | object | Configures PodChaos. You need to configure this field when the type is `PodChaos`. See the [Simulate Pod Faults](simulate-pod-chaos-on-kubernetes.md) document for details. | None | No |  |
 | stressChaos | object | Configures StressChaos. You need to configure this field when the type is `StressChaos`. See the [Simulate Heavy Stress on Kubernetes](simulate-heavy-stress-on-kubernetes.md) document for details. | None | No |  |
 | timeChaos | object | Configures TimeChaos. You need to configure this field when the type is `TimeChaos`. See the [Simulate Time Faults](simulate-time-chaos-on-kubernetes.md) document for details. | None | No |  |

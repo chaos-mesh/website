@@ -45,8 +45,8 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "expiration" |
-| `addr` | a | addr | 需要注入故障的 Redis 服务器的地址以及端口号，如 `127.0.0.1:6379` | string 类型 | 默认为 `""` |
-| `expiration` | 无 | expiration | 指定的键值对将会在到达 `expiration` 之后过期 | string 类型 | 默认为 `"0"`，请确保输入的字符串为 `time.Duration` 支持的格式 |
+| `addr` | a | addr | 需要注入故障的 Redis 服务器的地址以及端口号，如 `127.0.0.1:6379` | string 类型 | 必填。 |
+| `expiration` | 无 | expiration | 指定的键值对将会在到达 `expiration` 之后过期 | string 类型 | 必填。使用非负时长，例如 `1.5s`。`0` 表示立即过期。 |
 | `key` | k | key | 要设置过期时间的键 | string 类型 | 默认为 `""`。当该值为默认时，将对所有键设置过期时间 |
 | `option` | 无 | option | 对 `expiration` 的额外操作，用于设置键的过期条件。**只有 Redis 7.0.0 之后的版本支持该参数** | string 类型 | 默认为 `""`。只支持 NX，XX，GT，LT |
 | `password` | p | password | 登录 Redis 服务器的密码 | string 类型 | 默认为 `""` |
@@ -78,10 +78,10 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "cacheLimit" |
-| `addr` | a | addr | 需要注入故障的 Redis 服务器的地址以及端口号，如 `127.0.0.1:6379` | string 类型 | 默认为 `""` |
+| `addr` | a | addr | 需要注入故障的 Redis 服务器的地址以及端口号，如 `127.0.0.1:6379` | string 类型 | 必填。 |
 | `password` | p | password | 登录 Redis 服务器的密码 | string 类型 | 默认为 `""` |
-| `percent` | 无 | percent | 指定 `maxmemory` 为原值的百分比 | string 类型 | 默认为 `""` |
-| `size` | s | cacheSize | 指定 `maxmemory` 的大小 | string 类型 | 默认为 `0`，`0` 表示不限制内存大小 |
+| `percent` | 无 | percent | 指定 `maxmemory` 为原值的百分比 | string 类型 | 使用正百分比，例如 `50%` 或 `125%`。结果至少为 1 字节。使用此项时请省略 `size`。 |
+| `size` | s | cacheSize | 指定 `maxmemory` 的大小 | string 类型 | `cacheSize`（命令行 `--size`）和 `percent` 必须且只能指定一个。使用 `100mb` 等正数容量，或显式指定 `"0"` 解除限制。 |
 
 ### 使用命令行模式模拟缓存限流场景
 
@@ -112,9 +112,9 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "penetration" |
-| `addr` | a | addr | 需要注入故障的 Redis 服务器的地址以及端口号，如 `127.0.0.1:6379` | string 类型 | 默认为 `""` |
+| `addr` | a | addr | 需要注入故障的 Redis 服务器的地址以及端口号，如 `127.0.0.1:6379` | string 类型 | 必填。 |
 | `password` | p | password | 登录 Redis 服务器的密码 | string 类型 | 默认为 `""` |
-| `request-num` | 无 | requestNum | 指定向 Redis 服务器发送的无效请求数 | int 类型 | 默认为 `0` |
+| `request-num` | 无 | requestNum | 指定向 Redis 服务器发送的无效请求数 | int 类型 | 必填。使用正整数。 |
 
 ### 使用命令行模式模拟缓存穿透场景
 
@@ -143,9 +143,9 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "restart" |
-| `addr` | a | addr | 需要注入故障的 Redis Sentinel 的地址以及端口号，如 `127.0.0.1:26379` | string 类型 | 默认为 `""` |
-| `conf` | c | conf | 指定哨兵的配置文件路径，用于恢复哨兵 | string 类型 | 默认为 `""` |
-| `flush-config` | 无 | flushConfig | 指定在哨兵重启前，是否将内存中的配置更新到配置文件中 | bool 类型 | 默认为 `true` |
+| `addr` | a | addr | 需要注入故障的 Redis Sentinel 的地址以及端口号，如 `127.0.0.1:26379` | string 类型 | 必填。 |
+| `conf` | c | conf | 指定哨兵的配置文件路径，用于恢复哨兵 | string 类型 | 必填。指定 Chaosd 可读写的普通文件。 |
+| `flush-config` | 无 | flushConfig | 指定在哨兵重启前，是否将内存中的配置更新到配置文件中 | bool 类型 | 默认为 `true`。可通过 `--flush-config=false` 或 `"flushConfig":false` 关闭。 |
 | `password` | p | password | 登录 Redis Sentinel 的密码 | string 类型 | 默认为 `""` |
 | `redis-path` | 无 | redisPath | 指定包含 `redis-server` 可执行文件的目录，例如 `/opt/redis/bin`。留空时使用 Chaosd 进程的 `PATH` 查找 | string 类型 | 默认为 `""` |
 
@@ -176,9 +176,9 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "stop" |
-| `addr` | a | addr | 需要注入故障的 Redis Sentinel 的地址以及端口号，如 `127.0.0.1:26379` | string 类型 | 默认为 `""` |
-| `conf` | c | conf | 指定哨兵的配置文件路径，用于恢复哨兵 | string 类型 | 默认为 `""` |
-| `flush-config` | 无 | flushConfig | 指定在哨兵重启前，是否将内存中的配置更新到配置文件中 | bool 类型 | 默认为 `true` |
+| `addr` | a | addr | 需要注入故障的 Redis Sentinel 的地址以及端口号，如 `127.0.0.1:26379` | string 类型 | 必填。 |
+| `conf` | c | conf | 指定哨兵的配置文件路径，用于恢复哨兵 | string 类型 | 必填。指定 Chaosd 可读写的普通文件。 |
+| `flush-config` | 无 | flushConfig | 指定在哨兵重启前，是否将内存中的配置更新到配置文件中 | bool 类型 | 默认为 `true`。可通过 `--flush-config=false` 或 `"flushConfig":false` 关闭。 |
 | `password` | p | password | 登录 Redis Sentinel 的密码 | string 类型 | 默认为 `""` |
 | `redis-path` | 无 | redisPath | 指定包含 `redis-server` 可执行文件的目录，例如 `/opt/redis/bin`。留空时使用 Chaosd 进程的 `PATH` 查找 | string 类型 | 默认为 `""` |
 
@@ -215,6 +215,8 @@ curl -X POST 127.0.0.1:31767/api/attack/redis -H "Content-Type:application/json"
 将 `spec.action` 设置为 `redis-expiration`、`redis-penetration`、`redis-cacheLimit`、`redis-restart` 或 `redis-stop`，并将故障参数填写在同名配置块中。
 
 对于 `redis-restart` 和 `redis-stop`，`redisPath` 是一个字符串，用于指定 `redis-server` 所在的目录，例如 `/opt/redis/bin`。如果不设置此字段或将它留空，Chaosd 会通过自身进程的 `PATH` 查找 `redis-server`。
+
+Chaos Mesh 2.8.10 的控制器发送请求时会省略 `flushConfig: false`，因此 Chaosd v1.7.1 会使用默认值 `true`。如需禁止重写配置，请直接使用 Chaosd。
 
 :::warning
 
