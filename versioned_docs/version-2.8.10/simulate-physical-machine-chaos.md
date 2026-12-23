@@ -10,13 +10,13 @@ Starting with Chaos Mesh 2.8.10, security mode requires physical machine operato
 
 You can use PhysicalMachineChaos to simulate the faults of network, disk, pressure, JVM, time, and others in physical or virtual machines. Before using PhysicalMachineChaos provided by Chaos Mesh, you need to deploy Chaosd in your physical or virtual machines. Chaosd is released separately from Chaos Mesh. The following table lists the corresponding Chaosd version for each Chaos Mesh minor version:
 
-| Chaos Mesh version | Chaosd version   |
-| :----------------- | :--------------- |
-| v2.1.x             | v1.1.x           |
-| v2.2.x             | v1.2.x           |
-| v2.3.x             | v1.3.x           |
-| v2.4.x – v2.7.x    | v1.4.x           |
-| v2.8.x and later   | v1.5.x and later |
+| Chaos Mesh version | Chaosd version                             |
+| :----------------- | :----------------------------------------- |
+| v2.1.x             | v1.1.x                                     |
+| v2.2.x             | v1.2.x                                     |
+| v2.3.x             | v1.3.x                                     |
+| v2.4.x – v2.7.x    | v1.4.x                                     |
+| v2.8.x             | v1.5.x baseline. See the exceptions below. |
 
 Some faults require a newer Chaosd version than the corresponding version in the table above:
 
@@ -25,7 +25,13 @@ Some faults require a newer Chaosd version than the corresponding version in the
 - Kafka authentication requires Chaosd v1.4.0 or later.
 - Disk faults are recommended to use Chaosd v1.4.0 or later, which fixes disk attacks used by PhysicalMachineChaos.
 
-If your environment supports it, use the latest stable Chaosd release. Newer releases include fixes and keep the HTTP API used by PhysicalMachineChaos backward compatible. For runtime requirements, such as the glibc version required by prebuilt archives, see [Operating environment](chaosd-overview.md#operating-environment).
+:::warning
+
+Check your actions before upgrading Chaosd. In Chaos Mesh 2.8.10, `stress-mem.options`, `jvm-mysql` and `flushConfig: false` have limitations with Chaosd v1.7.1. See the action details below. Before upgrading from Chaosd v1.6.0, recover all active network experiments.
+
+:::
+
+Check the [runtime requirements](chaosd-overview.md#operating-environment) for prebuilt Chaosd archives.
 
 For version-specific changes, see [Chaosd releases](https://github.com/chaos-mesh/chaosd/releases).
 
@@ -147,34 +153,67 @@ EOF
 
 | Configuration item | Type | Description | Default value | Required | Example |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| `action` | string | Defines the actions of physical machines faults, optional values are as follows: `stress-cpu`, `stress-mem`, `disk-read-payload`, `disk-write-payload`, `disk-fill`, `network-corrupt`, `network-duplicate`, `network-loss`, `network-delay`, `network-partition`, `network-dns`, `process`, `jvm-exception`, `jvm-gc`, `jvm-latency`, `jvm-return`, `jvm-stress`, `jvm-rule-data`, `clock`, `redis-expiration`, `redis-penetration`, `redis-cacheLimit`, `redis-restart`, `redis-stop`, `kafka-fill`, `kafka-flood`, `kafka-io` | None | Yes | `stress-cpu` |
+| `action` | string | Select an action from the table below and put its settings in the matching block. | None | Yes | `stress-cpu` |
 | `address` | string array | Lists the Chaosd server URLs. Specify exactly one of `address` and `selector`. | [] | No | `["https://192.0.2.10:31768"]` |
 | `selector` | struct | Specifies the target PhysicalMachine. For details, refer to [Define the experiment scope](define-chaos-experiment-scope.md), only one of `address` or `selector` could be specified | None | No |  |
 | `mode` | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random PhysicalMachine), `all` (selecting all eligible PhysicalMachines), `fixed` (selecting a specified number of eligible PhysicalMachines), `fixed-percent` (selecting a specified percentage of PhysicalMachines from the eligible PhysicalMachines), and `random-max-percent` (selecting the maximum percentage of PhysicalMachines from the eligible PhysicalMachines). | None | Yes | `one` |
-| `value` | string | Provides a parameter for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of PhysicalMachines. | None | No | `1` |
-| `duration` | string | Specifies the duration of experiments | None | Yes | `30s` |
+| `value` | string | Number of machines for `fixed`, or percentage for `fixed-percent` and `random-max-percent`. | None | For fixed and percentage modes | `1` |
+| `duration` | string | Optional experiment duration. | None | No | `30s` |
 
-Each fault action has its own specific configurations. The following section introduces various fault types and their corresponding configuration methods.
+Omit `spec.uid` to generate a UUID. Chaosd v1.7.1 rejects invalid UUIDs and reuse of an active UUID.
+
+For example, set `spec.action` to `network-delay` and configure `spec.network-delay`. The list describes CRD fields. Check the target Chaosd version before using an action. The linked Chaosd guides describe direct CLI and HTTP calls.
+
+| Fault type | CRD actions |
+| :-- | :-- |
+| Stress | `stress-cpu`, `stress-mem` |
+| Disk | `disk-read-payload`, `disk-write-payload`, `disk-fill` |
+| Network | `network-corrupt`, `network-duplicate`, `network-loss`, `network-delay`, `network-partition`, `network-dns`, `network-bandwidth`, `network-down`, `network-flood` |
+| Process and time | `process`, `clock` |
+| JVM | `jvm-exception`, `jvm-gc`, `jvm-latency`, `jvm-return`, `jvm-stress`, `jvm-rule-data`, `jvm-mysql` |
+| Redis | `redis-expiration`, `redis-penetration`, `redis-cacheLimit`, `redis-restart`, `redis-stop` |
+| Kafka | `kafka-fill`, `kafka-flood`, `kafka-io` |
+| File | `file-create`, `file-modify`, `file-delete`, `file-rename`, `file-append`, `file-replace` |
+| HTTP | `http-abort`, `http-delay`, `http-config`, `http-request` |
+| Virtual machine and custom commands | `vm`, `user_defined` |
 
 #### CPU stress
 
 To simulate a CPU stress scenario, you need to set the action to "stress-cpu". For the corresponding configurations, refer to [Parameters for simulating CPU stress](simulate-heavy-stress-in-physical-nodes.md#parameters-for-simulating-cpu-stress).
 
+Set `stress-cpu.load` to an integer from `1` to `100` and specify a nonzero `stress-cpu.workers`. Use `stress-cpu.options` for additional `stress-ng` arguments.
+
 #### Memory stress
 
 To simulate a memory stress scenario, you need to set the action to "stress-mem". For the corresponding configurations, refer to [Parameters for simulating memory stress](simulate-heavy-stress-in-physical-nodes.md#parameters-for-simulating-memory-stress).
+
+Specify a fixed total `size` such as `100MiB`. Percentages are invalid. The 2.8.10 CRD exposes only `size` and `options`. With Chaosd v1.7.1, omit `options` because Chaosd rejects nonempty values. Use Chaosd directly if you need to set `workers` or `time`.
+
+Example `spec` fragment
+
+```yaml
+action: stress-mem
+stress-mem:
+  size: 100MiB
+```
 
 #### Disk read load
 
 To simulate a disk read load scenario, you need to set the action to "disk-read-payload". For the corresponding configurations, refer to [Parameters for simulating disk read load](simulate-disk-pressure-in-physical-nodes.md#parameters-for-simulating-disk-read-load).
 
+In the CRD, specify both `size` and `payload-process-num` (`1` to `255`).
+
 #### Disk write load
 
 To simulate a disk write load scenario, you need to set the action to "disk-write-payload". For the corresponding configurations, refer to [Parameters for simulating disk write load](simulate-disk-pressure-in-physical-nodes.md#parameters-for-simulating-disk-write-load).
 
+In the CRD, specify both `size` and `payload-process-num` (`1` to `255`).
+
 #### Disk fill
 
 To simulate a disk fill scenario, you need to set the action to "disk-fill". For the corresponding configurations, refer to [Parameters for simulating disk fill](simulate-disk-pressure-in-physical-nodes.md#parameters-for-simulating-disk-fill).
+
+Set `disk-fill.size` to a positive size. The CRD does not accept `disk-fill.percent`.
 
 :::info[Version support]
 
@@ -202,6 +241,15 @@ To simulate a network loss scenario, you need to set the action to "network-loss
 
 To simulate a network partition scenario, you need to set the action to "network-partition". For the corresponding configurations, refer to [Parameters for simulating network partition](simulate-network-chaos-in-physical-nodes.md#parameters-for-simulating-network-partition).
 
+Specify `device` and at least one of `ip-address` and `hostname`. Set `direction` to `to` or `from`. The 2.8.10 webhook rejects `both`.
+
+#### Network down and network flood
+
+Set a positive `duration` in the action block. The top-level `spec.duration` controls the experiment lifecycle separately.
+
+- For `network-down`, specify the interface in `device`, for example `eth0`.
+- For `network-flood`, set `duration` to at least `10ms`. Specify one destination IP in `ip-address`, a string `port` from `"1"` to `"65535"` (for example, `port: "5001"`), and a positive `rate` such as `10M`. To use multiple streams, set `parallel` to a positive integer. It defaults to `1`.
+
 #### DNS fault
 
 To simulate a DNS fault scenario, you need to set the action to "network-dns". For the corresponding configurations, refer to [Parameters for simulating DNS fault](simulate-network-chaos-in-physical-nodes.md#parameters-for-simulating-dns-fault).
@@ -209,6 +257,8 @@ To simulate a DNS fault scenario, you need to set the action to "network-dns". F
 #### Process fault
 
 To simulate a process fault scenario, you need to set the action to "process". For the corresponding configurations, refer to [Parameters for killing a process](simulate-process-chaos-in-physical-nodes.md#parameters-for-killing-a-process).
+
+Specify `process` and a positive `signal`. Use `recoverCmd` for recovery unless you pause the process with `SIGSTOP`.
 
 #### Throw custom exceptions for JVM applications
 
@@ -218,9 +268,13 @@ To simulate a scenario that JVM applications throw custom exceptions, you need t
 
 To simulate a scenario that JVM applications increase method latency, you need to set the action to "jvm-latency". For the corresponding configurations, refer to [Parameters for increasing method latency](simulate-jvm-application-chaos-in-physical-nodes.md#parameters-for-increasing-method-latency).
 
+Set `jvm-latency.latency` to a positive integer in milliseconds.
+
 #### Modify return values of methods for JVM applications
 
 To simulate a scenario that JVM applications modify return values of methods, you need to set the action to "jvm-return". For the corresponding configurations, refer to [Parameters for modifying return values of a method](simulate-jvm-application-chaos-in-physical-nodes.md#parameters-for-modifying-return-values-of-a-method).
+
+The 2.8.10 webhook requires a non-empty `jvm-return.value`, even for `void` methods.
 
 #### Trigger garbage collection for JVM applications
 
@@ -229,6 +283,10 @@ To simulate a scenario that JVM applications trigger garbage collection, you nee
 #### Trigger faults using Byteman configuration files for JVM applications
 
 To simulate a scenario that JVM applications trigger faults using Byteman configuration files, you need to set the action to "jvm-rule-data". For the corresponding configurations, refer to [Parameters for triggering faults by setting Byteman configuration files](simulate-jvm-application-chaos-in-physical-nodes.md#parameters-for-triggering-faults-by-setting-byteman-configuration-files).
+
+#### MySQL faults in JVM applications
+
+The 2.8.10 controller forwards `mysqlConnectorVersion` and `sqlType` unchanged for `jvm-mysql`. Chaosd v1.7.1 expects `mysql-connector-version` and `sql-type` and rejects the missing connector version. Use the [Chaosd JVM commands or HTTP API](simulate-jvm-application-chaos-in-physical-nodes.md) directly for this action.
 
 #### Time offset
 
@@ -241,3 +299,5 @@ Set `action` to `kafka-fill`, `kafka-flood`, or `kafka-io`. For configuration an
 #### Redis faults
 
 Set `action` to `redis-expiration`, `redis-penetration`, `redis-cacheLimit`, `redis-restart`, or `redis-stop`. For the fault parameters, refer to [Simulate Redis faults](simulate-redis-chaos-on-physical-nodes.md#create-experiments-using-chaos-mesh).
+
+The 2.8.10 controller omits `flushConfig: false` for `redis-stop` and `redis-restart`, so Chaosd v1.7.1 uses the default `true`.

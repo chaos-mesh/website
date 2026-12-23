@@ -45,7 +45,7 @@ You can create experiments using either Chaos Dashboard or the YAML configuratio
          size: '256MB'
    ```
 
-   This experiment configuration creates a process in the selected container that continuously allocates memory and performs read and write operations, occupying up to 256MB of memory.
+   In the selected container, four workers each allocate 64 MB and hold the memory until the experiment ends.
 
 2. After the configuration file is prepared, use `kubectl` to create an experiment:
 
@@ -59,13 +59,19 @@ The fields in the YAML configuration file are described in the following table:
 
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
-| duration | string | Specifies the duration of the experiment. | None | Yes | `30s` |
-| stressors | [Stressors](#stressors) | Specifies the stress on CPU or memory. | None | No |  |
-| stressngStressors | string | Specifies the stress-ng parameter to reach richer stress injection | None | No | `--clone 2` |
+| duration | string | Specifies the duration of the experiment. | None | No | `30s` |
+| stressors | [Stressors](#stressors) | Configure `cpu`, `memory`, or both. | None | If `stressngStressors` is empty |  |
+| stressngStressors | string | Experimental field for raw `stress-ng` arguments. See the limitation below. | None | If `stressors` is omitted |  |
 | mode | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random Pod), `all` (selecting all eligible Pods), `fixed` (selecting a specified number of eligible Pods), `fixed-percent` (selecting a specified percentage of Pods from the eligible Pods), and `random-max-percent` (selecting the maximum percentage of Pods from the eligible Pods). | None | Yes | `one` |
 | value | string | Provides a parameter for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of Pods. | None | No | 1 |
 | containerNames | []string | Specifies the name of the container into which the fault is injected. | None | No | `["nginx"]` |
 | selector | struct | Specifies the target Pod. For details, refer to [Define the Scope of Chaos Experiments](./define-chaos-experiment-scope.md). | None | Yes |  |
+
+:::warning
+
+Use `stressors` and omit `stressngStressors`. The webhook accepts a nonempty `stressngStressors` value, but the controller skips `stressors` and sends no CPU or memory arguments to the daemon. As a result, the experiment can start without generating any load.
+
+:::
 
 #### Stressors
 
@@ -79,7 +85,7 @@ The fields in the YAML configuration file are described in the following table:
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
 | workers | int | Number of workers that allocate memory. |  | Yes | `4` |
-| size | string | Total memory to allocate across all workers. Use a positive size without spaces, or a whole-number percentage of total memory between 1% and 100%. |  | Yes, unless you set `--size` in `options` | `256MB` or `25%` |
+| size | string | Total memory to allocate across all workers. Use a positive size without spaces, or an integer from `1%` to `100%` of the total system memory reported to memStress. This can exceed the container memory limit. |  | Yes, unless you set `--size` in `options` | `256MB` or `25%` |
 | time | string | Available in Chaos Mesh 2.8.9 and later. Time to grow memory usage linearly to `size`. The workers then hold that memory until the experiment ends. | Allocate immediately | No | `10s` |
 | options | string array | Extra memStress arguments. An argument in `options` takes precedence over the corresponding field. |  | No | `["--time", "10s"]` |
 | oomScoreAdj | int | Adjusts how likely the Linux out-of-memory killer is to select memStress. Use a value between `-1000` and `1000`. Higher values make memStress more likely to be killed. | `0` uses the inherited adjustment | No | `-1000` |

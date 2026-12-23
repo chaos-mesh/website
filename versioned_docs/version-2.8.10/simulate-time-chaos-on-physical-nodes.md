@@ -29,13 +29,15 @@ When running an experiment, remember to record the UID of the experiment. When y
 
 :::
 
+Clock injection is unavailable on arm64. On supported Linux hosts, specify the PID of the target process.
+
 ## Parameters for simulating time faults
 
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | --- | --- | --- | --- | --- | --- |
-| time-offset | — | time-offset | Specifies the length of time offset. | string | For example, `-5m`; required |
-| clock-ids-slice | — | clock-ids-slice | Specifies the ID of the clock that will be offset. Multiple clock IDs should be separated by a comma. See the [clock_gettime documentation](https://man7.org/linux/man-pages/man2/clock_gettime.2.html) for details. | string | The default value is `"CLOCK_REALTIME"` |
-| pid | — | pid | The identifier of the process. | int | Required |
+| time-offset | `-t` | time-offset | Specifies the length of time offset. | string | Required. Use a signed Go duration, such as `-5m` or `11s`. |
+| clock-ids-slice | `-c` | clock-ids-slice | Specifies the ID of the clock that will be offset. Multiple clock IDs should be separated by a comma. See the [clock_gettime documentation](https://man7.org/linux/man-pages/man2/clock_gettime.2.html) for details. | string | Defaults to `CLOCK_REALTIME`. If specified, the list must be nonempty. |
+| pid | `-p` | pid | The identifier of the process. | int | Required. Use a positive PID. |
 
 ## Simulate time faults using the command-line mode
 

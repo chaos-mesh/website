@@ -131,7 +131,7 @@ Make sure that the app registrations in the Secret file have been added as a con
      resourceGroupName: 'your-resource-group-name'
      vmName: 'your-vm-name'
      diskName: 'your-disk-name'
-     lun: 'your-disk-lun'
+     lun: 0 # Replace with the numeric LUN of the target data disk.
      duration: '5m'
    ```
 
@@ -151,13 +151,11 @@ The following table shows the fields in the YAML configuration file.
 
 | Parameter | Type | Description | Default value | Required | Example |
 | --- | --- | --- | --- | --- | --- |
-| action | string | Indicates the specific type of faults. Only `vm-stop`, `vm-restart`, and `disk-detach` are supported. | `vm-stop` | Yes | `vm-stop` |
-| mode | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random Pod), `all` (selecting all eligible Pods), `fixed` (selecting a specified number of eligible Pods), `fixed-percent` (selecting a specified percentage of Pods from the eligible Pods), and `random-max-percent` (selecting the maximum percentage of Pods from the eligible Pods). | N/A | Yes | `one` |
-| value | string | Provides parameters for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of Pods. | N/A | No | `1` |
+| action | string | Indicates the specific type of faults. Only `vm-stop`, `vm-restart`, and `disk-detach` are supported. | None | Yes | `vm-stop` |
 | secretName | string | Specifies the name of the Kubernetes Secret that stores the Azure authentication information. | N/A | No | `cloud-key-secret` |
 | subscriptionID | string | Specifies the subscription ID of the VM instance. | N/A | Yes | `your-subscription-id` |
 | resourceGroupName | string | Specifies the resource group of the VM instance. | N/A | Yes | `your-resource-group-name` |
 | vmName | string | Specifies the name of the VM instance. | N/A | Yes | `your-vm-name` |
-| diskName | string | This is a required field when the `action` is `disk-detach`. This field specifies the name of the data disk. | N/A | No | `DATADISK_0` |
-| lun | string | This is a required field when the `action` is `disk-detach`. This field specifies the LUN (Logical Unit Number) of the data disk. | N/A | No | `0` |
-| duration | string | Specifies the duration of the experiment. | N/A | Yes | `30s` |
+| diskName | string | This is a required field when the `action` is `disk-detach`. This field specifies the name of the data disk. | N/A | For `disk-detach` | `DATADISK_0` |
+| lun | int | This is a required field when the `action` is `disk-detach`. This field specifies the LUN (Logical Unit Number) of the data disk. | N/A | For `disk-detach` | `0` |
+| duration | string | Specifies the duration of the experiment. | N/A | No | `30s` |

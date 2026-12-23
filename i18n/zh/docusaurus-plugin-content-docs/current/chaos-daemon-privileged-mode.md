@@ -26,7 +26,7 @@ Chaos Daemon 从节点侧注入故障。它进入目标容器的 Linux 命名空
 | DNSChaos | 修改目标容器的 `/etc/resolv.conf`，使其使用 Chaos DNS Server。 | 进入目标容器的挂载命名空间并修改 DNS 解析配置。 |
 | HTTPChaos | 在目标 PID 和网络命名空间中启动 `tproxy`，拦截并修改 HTTP 流量。 | 进入目标命名空间，并将流量重定向到代理。 |
 | PodChaos | 执行 `container-kill` 时，Chaos Daemon 请求 Docker 或 containerd 终止容器。使用 CRI-O 时，Chaos Daemon 通过 CRI-O 查询容器 PID，再直接发送 `SIGKILL`。Chaos Controller Manager 通过 Kubernetes API 执行 `pod-kill` 和 `pod-failure`。 | 执行 `container-kill` 时访问容器运行时 socket。使用 CRI-O 时，还需要向目标进程发送信号的权限。 |
-| StressChaos | 使用 `stress-ng` 施加 CPU 压力，使用 `memStress` 施加内存压力。 | 启动辅助进程，并将其加入目标容器的 cgroup。 |
+| StressChaos | 使用 `stress-ng` 执行 `stressors.cpu` 或 `stressngStressors`，使用 `memStress` 执行 `stressors.memory`。 | 启动辅助进程，并将其加入目标容器的 cgroup。 |
 | TimeChaos | Chaos Daemon 修改目标进程的 vDSO 时钟函数，使其时钟产生偏移。 | 通过 `ptrace` 附加到目标进程并写入其内存。`CAP_SYS_PTRACE` 允许 Chaos Daemon 跟踪原本无权跟踪的进程。 |
 | IOChaos | 在目标 Pod 内运行 `toda` FUSE daemon，拦截注入卷上的 I/O。 | 进入目标 Pod 的挂载 Namespace 并在其中挂载 FUSE 文件系统属于特权操作。 |
 | BlockChaos | 通过 chaos-driver 内核模块配置卷对应块设备的 I/O elevator。 | 操作节点上的块设备属于特权操作。 |

@@ -44,9 +44,11 @@ Starting with Chaosd v1.5.0, you can search for scheduled experiments:
 chaosd search --status scheduled
 ```
 
+In Chaosd v1.7.1, use `chaosd search <UID>` to look up one experiment. Omit `--all`, status and kind filters, pagination, and sorting. Default values such as `--limit=0` and `--asc=false` are accepted. To list experiments, omit the UID and specify `--all`, `--kind`, or `--status`.
+
 ### Search experiments using the service mode
 
-Currently, the service mode only supports searching all experiments. You can get the data by visiting the `/api/experiments/` path of Chaosd service.
+Use `GET /api/experiments/` to list experiments. In Chaosd v1.7.1, use `GET /api/experiments/<UID>/runs` to view individual runs of a scheduled experiment. Replace `<UID>` with the experiment UID.
 
 #### Example
 

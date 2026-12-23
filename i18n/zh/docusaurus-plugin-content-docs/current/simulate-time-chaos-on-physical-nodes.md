@@ -5,13 +5,15 @@ summary: 本文介绍如何使用 Chaosd 模拟时间偏移场景。
 
 本文介绍如何使用 Chaosd 模拟时间偏移场景。你可以通过命令行模式或服务模式创建实验。
 
+arm64 不支持时间偏移故障。在支持该功能的 Linux 主机上，请指定目标进程的 PID。
+
 ## 模拟时间故障相关参数说明
 
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| `time-offset` | `-t` | time-offset | 指定时间偏移的长度 | string 类型 | 未设置默认值；必须设置。例如，`-5m` |
-| `clock-ids-slice` | `-c` | clock-ids-slice | 指定将要发生偏移的时钟的 ID。多个时钟 ID 之间用逗号分隔。有关详细信息，请参见 [clock_gettime 文档](https://man7.org/linux/man-pages/man2/clock_gettime.2.html) | string 类型 | 默认值为 `"CLOCK_REALTIME"` |
-| `pid` | `-p` | pid | 进程的标识符 | int 类型 | 未设置默认值；必须设置 |
+| `time-offset` | `-t` | time-offset | 指定时间偏移的长度 | string 类型 | 必填。使用 Go 时长格式，可为负数，例如 `-5m` 或 `11s`。 |
+| `clock-ids-slice` | `-c` | clock-ids-slice | 指定将要发生偏移的时钟的 ID。多个时钟 ID 之间用逗号分隔。有关详细信息，请参见 [clock_gettime 文档](https://man7.org/linux/man-pages/man2/clock_gettime.2.html) | string 类型 | 默认为 `CLOCK_REALTIME`。显式指定时，列表不能为空。 |
+| `pid` | `-p` | pid | 进程的标识符 | int 类型 | 必填。使用正整数 PID。 |
 
 ## 使用命令行模式模拟时间故障
 

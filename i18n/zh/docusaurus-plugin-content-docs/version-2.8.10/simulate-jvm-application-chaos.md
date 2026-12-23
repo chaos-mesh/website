@@ -128,7 +128,7 @@ kubectl -n helloworld logs -f helloworld
      action: return
      class: Main
      method: getnum
-     value: '9999'
+     returnValue: '9999'
      mode: all
      selector:
        namespaces:
@@ -194,7 +194,7 @@ kubectl -n helloworld logs -f helloworld
 | --- | --- | --- | --- |
 | `class` | string 类型 | Java 类的名称 | 是 |
 | `method` | string 类型 | 方法名称 | 是 |
-| `value` | string 类型 | 指定方法的返回值，目前支持数字和字符串类型的返回值，如果为字符串，则需要使用双引号，例如："chaos"。 | 是 |
+| `returnValue` | string 类型 | 指定方法的返回值，目前支持数字和字符串类型的返回值，如果为字符串，则需要使用双引号，例如："chaos"。 | 是 |
 | `port` | int 类型 | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | 否 |
 
 ### `exception` 相关参数
@@ -250,7 +250,7 @@ ENDRULE
 
 | 参数 | 类型 | 说明 | 是否必填 |
 | --- | --- | --- | --- |
-| `mysqlConnectorVersion` | string 类型 | 使用的 MySQL 客户端 (mysql-connector-java) 的版本，对于 5.X.X 版本设置为 `"5"`，对于 8.X.X 版本设置为 `"8"`。默认值为 `"8"`。 | 否 |
+| `mysqlConnectorVersion` | string 类型 | Connector/J 主版本。请指定 `"5"` 或 `"8"`。 | 是 |
 | `database` | string 类型 | 匹配的指定的库名称，默认值为 `""`，即匹配所有的库。 | 否 |
 | `table` | string 类型 | 匹配的指定的表名称，默认值为 `""`，即匹配所有的表。 | 否 |
 | `sqlType` | string 类型 | 匹配的 SQL 类型，可选值为 `"select"`、`"update"`、`"insert"`、`"replace"`、`"delete"`，默认值为 `""`，即匹配所有类型的 SQL。 | 否 |

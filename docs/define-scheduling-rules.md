@@ -177,7 +177,7 @@ Not all experiment types support multiple experiments on the same Pod. For detai
 
 ### `startingDeadlineSeconds` field
 
-The default value of `startingDeadlineSeconds` is `nil`.
+Omit `spec.startingDeadlineSeconds` to use the default (`nil`), or set it to a positive integer.
 
 When `startingDeadlineSeconds` is set to `nil`, Chaos Mesh will check if any experiments are missed from the last time of the scheduling to now (this might happen when you close Chaos Mesh, suspend Schedule for a long time, or set `concurrencyPolicy` to `Forbid`).
 
@@ -210,6 +210,8 @@ To learn more examples and similar explanations of this field, see [Kubernetes C
 ### Define experiments
 
 To define the specific content of the experiment, you need to specify two fields in `Schedule`: `type` and `*Chaos`. `type` field is used to specify the type of an experiment, and `*Chaos` field is used to describe the content of the experiment. Normally, the content in the `type` field uses upper camel case, for example: `NetworkChaos`, `PodChaos`, `IOChaos`. While the key of `*Chaos` uses lower camel case like `networkChaos`, `podChaos`, and `ioChaos`. The key of `*Chaos` is the `spec` of the corresponding type of experiment. For details, refer to the documents of the specific experiment types.
+
+For [PhysicalMachineChaos](simulate-physical-machine-chaos.md), set `spec.type: PhysicalMachineChaos` and place the experiment settings under `spec.physicalmachineChaos`. The `m` in `machine` is lowercase. Chaos Mesh validates embedded templates on submission. Omit `uid` in the experiment template so each run gets a new UUID.
 
 ## Create Scheduling rules using Chaos Dashboard
 

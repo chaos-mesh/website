@@ -36,6 +36,8 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 
 :::
 
+以下参数适用于 Chaosd v1.7.1。模拟数据包故障或限制带宽时，同时省略 `ip` 和 `hostname` 就不会按目的地址筛选流量。可指定 IP 地址、主机名或同时指定两者来缩小范围。使用端口过滤器时，协议必须为 `tcp` 或 `udp`。
+
 ## 模拟网络包错误场景
 
 ### 模拟网络包错误相关参数说明
@@ -47,12 +49,12 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "corrupt" |
 | correlation | c | correlation | 表示包错误发生的概率与前一次是否发生的相关性 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 0 |
 | device | d | device | 影响的网卡设备名称 | string 类型 | 例如 "eth0"，必须要设置 |
-| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
-| hostname | H | hostname | 只影响到指定的主机名 | string 类型 | 如 "chaos-mesh.org" |
-| ip | i | ip-address | 只影响到指定的 IP 地址 | string 类型 | 如 "123.123.123.123" |
+| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
+| hostname | H | hostname | 按主机名筛选。 | string 类型 | 用逗号分隔，例如 `example.org,example.net`。 |
+| ip | i | ip-address | 按 IP 地址或网段筛选。 | string 类型 | 用逗号分隔，例如 `192.0.2.1,198.51.100.0/24`。 |
 | protocol | p | ip-protocol | 只影响指定的 IP 协议 | string 类型 | 支持协议类型包括：tcp、udp、icmp、all（表示影响所有网络协议） |
-| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
-| percent | — | percent | 网络包错误的比例 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 1 |
+| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
+| percent | — | percent | 网络包错误的比例 | string 类型 | 大于 `0` 且不超过 `100`。命令行默认值为 `1`，HTTP 请求中必填。 |
 
 ### 使用命令行模式模拟网络包错误场景
 
@@ -93,13 +95,13 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "delay" |
 | correlation | c | correlation | 表示延迟时间的时间长度与前一次延迟时长的相关性 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 0 |
 | device | d | device | 影响的网卡设备名称 | string 类型 | 例如 "eth0"，必须要设置 |
-| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
-| hostname | H | hostname | 只影响到指定的主机名 | string 类型 | 如 "chaos-mesh.org" |
-| ip | i | ip-address | 只影响到指定的 IP 地址 | string 类型 | 如 "123.123.123.123" |
-| jitter | j | jitter | 延迟时间的变化范围 | string 类型 | 可使用的时间单位包括：ns、us (µs)、ms、s、m、h，如 "1ms" |
-| latency | l | latency | 表示延迟的时间长度 | string 类型 | 可使用的时间单位包括：ns、us (µs)、ms、s、m、h，如 "1ms" |
+| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
+| hostname | H | hostname | 按主机名筛选。 | string 类型 | 用逗号分隔，例如 `example.org,example.net`。 |
+| ip | i | ip-address | 按 IP 地址或网段筛选。 | string 类型 | 用逗号分隔，例如 `192.0.2.1,198.51.100.0/24`。 |
+| jitter | j | jitter | 延迟时间的变化范围 | string 类型 | 非负时长，默认值为 `0ms`。 |
+| latency | l | latency | 表示延迟的时间长度 | string 类型 | 必填。使用非负时长，例如 `10ms`。 |
 | protocol | p | ip-protocol | 只影响指定的 IP 协议 | string 类型 | 支持协议类型包括：tcp、udp、icmp、all（表示影响所有网络协议） |
-| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
+| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
 
 ### 使用命令行模式模拟网络延迟场景
 
@@ -140,12 +142,12 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "duplicate" |
 | correlation | c | correlation | 表示包重复发生的概率与前一次是否发生的相关性 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 0 |
 | device | d | device | 影响的网卡设备名称 | string 类型 | 例如 "eth0"，必须要设置 |
-| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
-| hostname | H | hostname | 只影响到指定的主机名 | string 类型 | 如 "chaos-mesh.org" |
-| ip | i | ip-address | 只影响到指定的 IP 地址 | string 类型 | 如 "123.123.123.123" |
-| percent | — | percent | 网络包重复的比例 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 1 |
+| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
+| hostname | H | hostname | 按主机名筛选。 | string 类型 | 用逗号分隔，例如 `example.org,example.net`。 |
+| ip | i | ip-address | 按 IP 地址或网段筛选。 | string 类型 | 用逗号分隔，例如 `192.0.2.1,198.51.100.0/24`。 |
+| percent | — | percent | 网络包重复的比例 | string 类型 | 大于 `0` 且不超过 `100`。命令行默认值为 `1`，HTTP 请求中必填。 |
 | protocol | p | ip-protocol | 只影响指定的 IP 协议 | string 类型 | 支持协议类型包括：tcp、udp、icmp、all（表示影响所有网络协议） |
-| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
+| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
 
 ### 使用命令行模式模拟网络包重复场景
 
@@ -186,12 +188,12 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "loss" |
 | correlation | c | correlation | 表示丢包发生的概率与前一次是否发生的相关性 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 0 |
 | device | d | device | 影响的网卡设备名称 | string 类型 | 例如 "eth0"，必须要设置 |
-| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
-| hostname | H | hostname | 只影响到指定的主机名 | string 类型 | 如 "chaos-mesh.org" |
-| ip | i | ip-address | 只影响到指定的 IP 地址 | string 类型 | 如 "123.123.123.123" |
-| percent | — | percent | 网络丢包的比例 | string 类型 | 取值范围为 0 到 100，表示百分比（10 表示 10%），默认值为 1 |
+| egress-port | e | egress-port | 仅影响到指定目的端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
+| hostname | H | hostname | 按主机名筛选。 | string 类型 | 用逗号分隔，例如 `example.org,example.net`。 |
+| ip | i | ip-address | 按 IP 地址或网段筛选。 | string 类型 | 用逗号分隔，例如 `192.0.2.1,198.51.100.0/24`。 |
+| percent | — | percent | 网络丢包的比例 | string 类型 | 大于 `0` 且不超过 `100`。命令行默认值为 `1`，HTTP 请求中必填。 |
 | protocol | p | ip-protocol | 只影响指定的 IP 协议 | string 类型 | 支持协议类型包括：tcp、udp、icmp、all（表示影响所有网络协议） |
-| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 使用 "," 分隔指定的端口或者端口范围，如 "80,8001:8010" |
+| source-port | s | source-port | 仅影响到来自指定源端口的出口流量，仅当 protocol 为 tcp 或 udp 时配置 | string 类型 | 端口范围为 `0` 到 `65535`。用逗号分隔端口和闭区间，例如 `80,8001:8010`。 |
 
 ### 使用命令行模式模拟网络包丢失场景
 
@@ -232,9 +234,9 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "partition" |
 | accept-tcp-flags | — | accept-tcp-flags | 表示接收包含指定标志的 tcp 数据包，其他的则丢弃。具体配置规则参考 iptables 的 tcp-flags。仅当 protocol 为 tcp 时可以配置 | string 类型 | 例如："SYN,ACK SYN,ACK" |
 | device | d | device | 影响的网卡设备名称 | string 类型 | 例如 "eth0"，必须要设置 |
-| direction | — | direction | 指定分区的方向，可选值为 "to"、"from" 或 "both"。"from" 表示来自 "ip" 或 "hostname" 指定地址并发往你的服务器的数据包；"to" 表示从你的服务器发出并发往 "ip" 或 "hostname" 指定地址的数据包 | string 类型 | 可选值为 "to"、"from" 或 "both"，默认值为 "both" |
-| hostname | H | hostname | 只影响到指定的主机名 | string 类型 | 如 "chaos-mesh.org" |
-| ip | i | ip-address | 只影响到指定的 IP 地址 | string 类型 | 如 "123.123.123.123" |
+| direction | — | direction | 指定分区的方向，可选值为 "to"、"from" 或 "both"。"from" 表示来自 "ip" 或 "hostname" 指定地址并发往你的服务器的数据包；"to" 表示从你的服务器发出并发往 "ip" 或 "hostname" 指定地址的数据包 | string 类型 | 可选 `to`、`from` 或 `both`。命令行默认值为 `both`，HTTP 请求中必填。 |
+| hostname | H | hostname | 按主机名筛选。 | string 类型 | 用逗号分隔，例如 `example.org,example.net`。 |
+| ip | i | ip-address | 按 IP 地址或网段筛选。 | string 类型 | 用逗号分隔，例如 `192.0.2.1,198.51.100.0/24`。 |
 | protocol | p | ip-protocol | 只影响指定的 IP 协议 | string 类型 | 支持协议类型包括：tcp、udp、icmp、all（表示影响所有网络协议） |
 
 ### 使用命令行模式模拟网络分区场景
@@ -268,9 +270,9 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "dns" |
-| dns-domain-name | d | dns-domain-name | 表示影响的域名 | string 类型 | 例如："chaos-mesh.org" |
-| dns-ip | i | dns-ip | 表示将影响的域名映射到该地址 | string 类型 | 例如 "123.123.123.123" |
-| dns-server | — | dns-server | 指定 DNS 服务地址 | string 类型 | 默认值为 "123.123.123.123" |
+| dns-domain-name | d | dns-domain-name | 表示影响的域名 | string 类型 | 单个主机名，需同时指定 `dns-ip`。 |
+| dns-ip | i | dns-ip | 表示将影响的域名映射到该地址 | string 类型 | 单个 IP 地址，需同时指定 `dns-domain-name`。 |
+| dns-server | — | dns-server | 指定 DNS 服务地址 | string 类型 | 单个 IP 地址。请指定此字段，或同时指定 `dns-domain-name` 和 `dns-ip`。 |
 
 ### 使用命令行模式模拟 DNS 故障场景
 
@@ -309,14 +311,14 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "bandwidth" |
-| buffer | b | buffer | 能够瞬间发送的最大字节数 | uint32 类型 | 如：`10000`。必须要设置 |
+| buffer | b | buffer | 能够瞬间发送的最大字节数 | uint32 类型 | 必填。使用正整数。 |
 | device | d | device | 影响的网卡设备名称 | string 类型 | 如 `"eth0"`，必须要设置 |
-| hostname | H | hostname | 只影响到指定的主机名 | string 类型 | 如 `"chaos-mesh.org"`。`hostname` 与 `ip` 不能同时为空。同时设置 `hostname` 与 `ip` 时，配置项对指定的主机名和 IP 地址均产生影响 |
-| ip | i | ip-address | 仅影响到指定的 IP 地址 | string 类型 | 如 `"123.123.123.123"`。`hostname` 与 `ip` 不能同时为空。同时设置 `hostname` 与 `ip` 时，配置项对指定的主机名和 IP 地址均产生影响 |
-| limit | l | limit | 在队列中等待的字节数 | uint32 类型 | 如：`10000`。必须要设置 |
-| minburst | m | minburst | peakrate bucket 的大小 | uint32 类型 | 如：`10000` |
-| peakrate | — | peakrate | bucket 的最大消耗率 | uint64 类型 | 如：`10000` |
-| rate | r | rate | 带宽限制的速率 | string 类型 | 如 `"1mbps"`。必须要设置 |
+| hostname | H | hostname | 按主机名筛选。 | string 类型 | 用逗号分隔，例如 `example.org,example.net`。 |
+| ip | i | ip-address | 按 IP 地址或网段筛选。 | string 类型 | 用逗号分隔，例如 `192.0.2.1,198.51.100.0/24`。 |
+| limit | l | limit | 在队列中等待的字节数 | uint32 类型 | 必填。使用正整数。 |
+| minburst | m | minburst | peakrate bucket 的大小 | uint32 类型 | `peakrate` 和 `minburst` 必须同时设置且均为正数。 |
+| peakrate | — | peakrate | bucket 的最大消耗率 | uint64 类型 | `peakrate` 和 `minburst` 必须同时设置且均为正数。 |
+| rate | r | rate | 带宽限制的速率 | string 类型 | 必填。使用不带空格的正速率，例如 `10mbps`。 |
 
 ### 使用命令行模式模拟网络带宽限制场景
 
@@ -346,10 +348,10 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 
 相关配置说明如下所示：
 
-| 配置项   | 配置缩写 | 服务模式字段 | 说明         | 类型        | 值                       |
-| :------- | :------- | :----------- | :----------- | :---------- | :----------------------- |
-| `action` | —        | action       | 实验的行为   | string 类型 | 设置为 "occupied"        |
-| port     | p        | port         | 占用的端口号 | string 类型 | 例如："8080"。必须要设置 |
+| 配置项   | 配置缩写 | 服务模式字段 | 说明         | 类型        | 值                                |
+| :------- | :------- | :----------- | :----------- | :---------- | :-------------------------------- |
+| `action` | —        | action       | 实验的行为   | string 类型 | 设置为 "occupied"                 |
+| port     | p        | port         | 占用的端口号 | string 类型 | 必填。端口范围为 `1` 到 `65535`。 |
 
 ### 使用命令行模式模拟端口占用场景
 
@@ -381,7 +383,7 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "down" |
 | device | d | device | 禁用的网卡设备名称 | string 类型 | 例如 "eth0"，必须要设置 |
-| duration | — | duration | 网卡禁用的持续时间，到期后 Chaosd 会自动恢复网卡 | string 类型 | 例如 "30s"，必须要设置 |
+| duration | — | duration | 网卡禁用的持续时间，到期后 Chaosd 会自动恢复网卡 | string 类型 | 必填。使用正时长，例如 `30s`。立即执行时也可直接填写秒数，例如 `30`。 |
 
 ### 使用命令行模式模拟网卡禁用场景
 
@@ -416,11 +418,11 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "flood" |
-| duration | — | duration | 泛洪持续时间，单位为秒 | string 类型 | 例如 "30"，必须要设置 |
-| ip | i | ip-address | 接收 UDP 流量的 iperf 服务端 IP 地址 | string 类型 | 例如 "172.16.4.4"，必须要设置 |
-| parallel | — | parallel | iperf 客户端的并行流数量 | int32 类型 | 例如 1 |
-| port | p | port | iperf 服务端的端口 | string 类型 | 例如 "5001"，必须要设置 |
-| rate | r | rate | UDP 流量的速率，使用 iperf 的语法 | string 类型 | 例如 "10M"，必须要设置 |
+| duration | — | duration | 发送流量的时长。 | string 类型 | 必填。至少为 `10ms`。立即执行时也可直接填写秒数，例如 `30`。 |
+| ip | i | ip-address | 接收 UDP 流量的 iperf 服务端 IP 地址 | string 类型 | 必填。只能指定一个 IP 地址。 |
+| parallel | — | parallel | iperf 客户端的并行流数量 | int32 类型 | 正整数，默认值为 `1`。 |
+| port | p | port | iperf 服务端的端口 | string 类型 | 必填。端口范围为 `1` 到 `65535`。 |
+| rate | r | rate | UDP 流量的速率，使用 iperf 的语法 | string 类型 | 必填。使用正的 iperf 速率，例如 `10M`。数字和单位之间不能有空格。 |
 
 ### 使用命令行模式模拟网络流量泛洪场景
 

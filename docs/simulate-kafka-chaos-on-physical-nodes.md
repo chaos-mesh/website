@@ -18,7 +18,7 @@ For deployment instructions and target machine configuration, see [Simulate faul
 
 Set `spec.action` to `kafka-fill`, `kafka-flood`, or `kafka-io`, and place the fault parameters in the matching configuration block. For example, parameters for `kafka-io` belong in `spec.kafka-io`.
 
-All three actions require the Kafka broker's `host` and `port`, and the target `topic`. The `port` must be greater than `0`. If the broker requires authentication, also set `username`, `password`, and `authMechanism`. The supported mechanisms are `sasl/plain`, `sasl/scram-sha-256`, and `sasl/scram-sha-512`. If you set `username`, you must also set `authMechanism`.
+All three actions require the Kafka broker's `host` and `port`, and the target `topic`. The `port` must be between `1` and `65535`. If the broker requires authentication, also set `username`, `password`, and `authMechanism`. The supported mechanisms are `sasl/plain`, `sasl/scram-sha-256`, and `sasl/scram-sha-512`. If you set `username`, you must also set `authMechanism`.
 
 Each action also requires the following configuration.
 
@@ -27,6 +27,8 @@ Each action also requires the following configuration.
 | `kafka-fill` | `messageSize` specifies the number of bytes per message and must be greater than `0`. `maxBytes` must also be greater than `0`. Set `reloadCommand` to the command that reloads the Kafka configuration, and `configFile` to an existing broker configuration file on the Chaosd machine. |
 | `kafka-flood` | `messageSize` specifies the number of bytes per message and must be greater than `0`. `threads` specifies the number of worker threads and must also be greater than `0`. |
 | `kafka-io` | `configFile` must point to an existing broker configuration file on the Chaosd machine. Set at least one of `nonReadable` or `nonWritable` to `true`. |
+
+For `kafka-fill` and `kafka-io`, `configFile` must be a regular file that Chaosd can read.
 
 ## Example
 

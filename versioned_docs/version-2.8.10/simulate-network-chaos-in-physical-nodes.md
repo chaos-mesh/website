@@ -36,6 +36,8 @@ When running an experiment, remember to record the UID of the experiment. When y
 
 :::
 
+The following parameters apply to Chaosd v1.7.1. For packet faults and bandwidth limits, omitting both `ip` and `hostname` leaves traffic unrestricted by destination. To narrow the experiment, specify addresses, hostnames, or both. Port filters require `tcp` or `udp`.
+
 ## Simulate network corruption
 
 ### Parameters for simulating network corruption
@@ -45,12 +47,12 @@ When running an experiment, remember to record the UID of the experiment. When y
 | action | — | action | Action of the experiment. | string | Set to `"corrupt"` |
 | correlation | c | correlation | The correlation between the percentage of current corrupt occurrence and the previous occurrence. | string | It is a percentage ranging from 0 to 100 (10 is 10%) ("0" by default). |
 | device | d | device | Name of the impacted network interface card. | string | string, such as "eth0", required. |
-| egress-port | e | egress-port | The egress traffic that only impacts specific destination ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
-| hostname | H | hostname | The host name impacted by traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "chaos-mesh.org". |
-| ip | i | ip-address | The IP address impacted by egress traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "123.123.123.123". |
+| egress-port | e | egress-port | The egress traffic that only impacts specific destination ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
+| hostname | H | hostname | Filter by hostname. | string | Comma-separated names, such as `example.org,example.net`. |
+| ip | i | ip-address | Filter by IP address or network. | string | Comma-separated addresses or CIDR ranges, such as `192.0.2.1,198.51.100.0/24`. |
 | protocol | p | ip-protocol | The IP protocol impacted by traffic. | string | Supported protocols: tcp, udp, icmp, all (all network protocols). |
-| source-port | s | source-port | The egress traffic which only impact specific source ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to delimit the specific port or to indicate the range of the ports, such as "80,8001:8010". |
-| percent | N/A | percent | Ratio of network packet corruption. | string | It is a percentage which range is 0 to 100 (10 is 10%) (default "1"). |
+| source-port | s | source-port | The egress traffic which only impact specific source ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
+| percent | N/A | percent | Ratio of network packet corruption. | string | Greater than `0` and at most `100`. The CLI defaults to `1`. HTTP requires an explicit value. |
 
 ### Simulate network corruption using the command-line mode
 
@@ -83,13 +85,13 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | action | — | action | Action of the experiment. | string | Set to `"delay"` |
 | correlation | c | correlation | The correlation between the current latency and the previous one. | string | It is a percentage ranging from 0 to 100 (10 is 10%) ("0" by default). |
 | device | d | device | Name of the impacted network interface card. | string | string, such as "eth0", required. |
-| egress-port | e | egress-port | The egress traffic which only impact specific destination ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
-| hostname | H | hostname | The host name impacted by traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "chaos-mesh.org". |
-| ip | i | ip-address | The IP address impacted by egress traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "123.123.123.123". |
-| jitter | j | jitter | Range of the length of network delay time. | string | The time units can be: ns, us (µs), ms, s, m, h, such as "1ms". |
-| latency | l | latency | Length of network delay time. | string | The time units can be: ns, us (µs), ms, s, m, h, such as "1ms". |
+| egress-port | e | egress-port | The egress traffic which only impact specific destination ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
+| hostname | H | hostname | Filter by hostname. | string | Comma-separated names, such as `example.org,example.net`. |
+| ip | i | ip-address | Filter by IP address or network. | string | Comma-separated addresses or CIDR ranges, such as `192.0.2.1,198.51.100.0/24`. |
+| jitter | j | jitter | Range of the length of network delay time. | string | Non-negative duration. Defaults to `0ms`. |
+| latency | l | latency | Length of network delay time. | string | Required. Use a non-negative duration such as `10ms`. |
 | protocol | p | ip-protocol | The IP protocol impacted by traffic. | string | It supports the following protocol types: "tcp", "udp", "icmp", "all" (all network protocols). |
-| source-port | s | source-port | The egress traffic that only impacts specified source ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
+| source-port | s | source-port | The egress traffic that only impacts specified source ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
 
 ### Simulate network latency using the command-line mode
 
@@ -122,12 +124,12 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | action | — | action | Action of the experiment. | string | Set to `"duplicate"` |
 | correlation | c | correlation | The correlation between the percentage of current duplication occurrence and the previous one. | string | It is a percentage which range is 0 to 100 (10 is 10%) (default "0"). |
 | device | d | device | Name of the impacted network interface card. | string | string, such as "eth0", required. |
-| egress-port | e | egress-port | The egress traffic that only impacts specified destination ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
-| hostname | H | hostname | The host name impacted by traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "chaos-mesh.org". |
-| ip | i | ip-address | The IP address impacted by egress traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "123.123.123.123". |
-| percent | N/A | percent | Ratio of network packet duplicate. | string | It is a percentage which range is 0 to 100 (10 is 10%) (default "1"). |
+| egress-port | e | egress-port | The egress traffic that only impacts specified destination ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
+| hostname | H | hostname | Filter by hostname. | string | Comma-separated names, such as `example.org,example.net`. |
+| ip | i | ip-address | Filter by IP address or network. | string | Comma-separated addresses or CIDR ranges, such as `192.0.2.1,198.51.100.0/24`. |
+| percent | N/A | percent | Ratio of network packet duplicate. | string | Greater than `0` and at most `100`. The CLI defaults to `1`. HTTP requires an explicit value. |
 | protocol | p | ip-protocol | The IP protocol impacted by traffic. | string | It supports the following protocol types: "tcp", "udp", "icmp", "all" (all network protocols). |
-| source-port | s | source-port | The egress traffic which only impact specific source ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
+| source-port | s | source-port | The egress traffic which only impact specific source ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
 
 ### Simulate network duplication using the command-line mode
 
@@ -160,12 +162,12 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | action | — | action | Action of the experiment. | string | Set to `"loss"` |
 | correlation | c | correlation | The correlation between the percentage of the current network loss and the previous one. | string | It is a percentage which range is 0 to 100 (10 is 10%) (default "0"). |
 | device | d | device | Name of the impacted network interface card. | string | string, such as "eth0", required. |
-| egress-port | e | egress-port | The egress traffic that only impacts specified destination ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
-| hostname | H | hostname | The host name impacted by traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "chaos-mesh.org". |
-| ip | i | ip-address | The IP address impacted by egress traffic. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "123.123.123.123". |
-| percent | N/A | percent | Ratio of network packet loss. | string | It is a percentage which range is 0 to 100 (10 is 10%) (default "1"). |
+| egress-port | e | egress-port | The egress traffic that only impacts specified destination ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
+| hostname | H | hostname | Filter by hostname. | string | Comma-separated names, such as `example.org,example.net`. |
+| ip | i | ip-address | Filter by IP address or network. | string | Comma-separated addresses or CIDR ranges, such as `192.0.2.1,198.51.100.0/24`. |
+| percent | N/A | percent | Ratio of network packet loss. | string | Greater than `0` and at most `100`. The CLI defaults to `1`. HTTP requires an explicit value. |
 | protocol | p | ip-protocol | Only impact traffic using this IP protocol. | string | It supports the following protocol types: "tcp", "udp", "icmp", "all" (all network protocols). |
-| source-port | s | source-port | The egress traffic which only impact specific source ports. It can only be configured when the protocol is TCP or UDP. | string | Use a `,` to separate the specific port or to indicate the range of the port, such as "80,8001:8010". |
+| source-port | s | source-port | The egress traffic which only impact specific source ports. It can only be configured when the protocol is TCP or UDP. | string | Ports from `0` to `65535`. Use commas and inclusive ranges, as in `80,8001:8010`. |
 
 ### Simulate network loss using the command-line mode
 
@@ -198,9 +200,9 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | action | — | action | Action of the experiment. | string | Set to `"partition"` |
 | accept-tcp-flags | N/A | accept-tcp-flags | Only the packet which matches the tcp flag can be accepted, others will be dropped. Only set when the protocol is tcp. | string | string, such as "SYN,ACK SYN,ACK". |
 | device | d | device | The network interface to impact. | string | string, such as "eth0", required. |
-| direction | N/A | direction | Specifies the partition direction, values can be 'to', 'from' or 'both'. 'from' means packets coming from the 'ip' or 'hostname' and going to your server, 'to' means packets originating from your server and going to the 'ip' or 'hostname'. | string | values can be "to", "from" or "both" (default "both"). |
-| hostname | H | hostname | Only impact traffic to these hostnames. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "chaos-mesh.org". |
-| ip | i | ip-address | Only impact egress traffic to these IP addresses. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "192.168.123.123". |
+| direction | N/A | direction | Specifies the partition direction, values can be 'to', 'from' or 'both'. 'from' means packets coming from the 'ip' or 'hostname' and going to your server, 'to' means packets originating from your server and going to the 'ip' or 'hostname'. | string | `to`, `from`, or `both`. The CLI defaults to `both`. Specify the direction in HTTP requests. |
+| hostname | H | hostname | Filter by hostname. | string | Comma-separated names, such as `example.org,example.net`. |
+| ip | i | ip-address | Filter by IP address or network. | string | Comma-separated addresses or CIDR ranges, such as `192.0.2.1,198.51.100.0/24`. |
 | protocol | p | ip-protocol | Only impact traffic using this IP protocol. | string | It supports the following protocol types: "tcp", "udp", "icmp", "all" (all network protocols). |
 
 ### Simulate network partition using the command-line mode
@@ -232,9 +234,9 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | action | — | action | Action of the experiment. | string | Set to `"dns"` |
-| dns-domain-name | d | dns-domain-name | Map this host to specified IP (dns-ip). | string | string, such as "chaos-mesh.org". |
-| dns-ip | i | dns-ip | Map specified host (dns-domain-name) to this IP address. | string | string, such as "123.123.123.123". |
-| dns-server | N/A | dns-server | Update the DNS server in /etc/resolv.conf with this value. | string | Default is "123.123.123.123". |
+| dns-domain-name | d | dns-domain-name | Map this host to specified IP (dns-ip). | string | One hostname. Requires `dns-ip`. |
+| dns-ip | i | dns-ip | Map specified host (dns-domain-name) to this IP address. | string | One IP address. Requires `dns-domain-name`. |
+| dns-server | N/A | dns-server | Update the DNS server in /etc/resolv.conf with this value. | string | A single IP address. Supply this field or both `dns-domain-name` and `dns-ip`. |
 
 ### Simulate DNS fault using the command-line mode
 
@@ -271,14 +273,14 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | action | — | action | Action of the experiment. | string | Set to `"bandwidth"` |
-| buffer | b | buffer | The maximum amount of bytes that tokens can be available for instantaneously. | uint32 | uint32, such as `10000`, required. |
+| buffer | b | buffer | The maximum amount of bytes that tokens can be available for instantaneously. | uint32 | Required. Use a positive integer. |
 | device | d | device | The network interface to impact. | string | string, such as "eth0", required. |
-| hostname | H | hostname | Only impact traffic to these hostnames. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "chaos-mesh.org". |
-| ip | i | ip-address | Only impact egress traffic to these IP addresses. `hostname` and `ip` cannot be empty at the same time. | string | string, such as "123.123.123.123". |
-| limit | l | limit | The number of bytes that can be queued waiting for tokens to become available. | uint32 | uint32, such as `10000`, required. |
-| minburst | `m` | minburst | Specifies the size of the peakrate bucket. | uint32 | uint32, such as `10000`. |
-| peakrate | N/A | peakrate | The maximum depletion rate of the bucket. | uint64 | uint64, such as `10000`. |
-| rate | r | rate | The speed knob, allows bps, kbps, mbps, gbps, tbps unit. The bps unit means bytes per second. | string | string, such as "1mbps", required. |
+| hostname | H | hostname | Filter by hostname. | string | Comma-separated names, such as `example.org,example.net`. |
+| ip | i | ip-address | Filter by IP address or network. | string | Comma-separated addresses or CIDR ranges, such as `192.0.2.1,198.51.100.0/24`. |
+| limit | l | limit | The number of bytes that can be queued waiting for tokens to become available. | uint32 | Required. Use a positive integer. |
+| minburst | `m` | minburst | Specifies the size of the peakrate bucket. | uint32 | Set `peakrate` and `minburst` together. Both must be positive. |
+| peakrate | N/A | peakrate | The maximum depletion rate of the bucket. | uint64 | Set `peakrate` and `minburst` together. Both must be positive. |
+| rate | r | rate | The speed knob, allows bps, kbps, mbps, gbps, tbps unit. The bps unit means bytes per second. | string | Required. Use a positive rate with no spaces, such as `10mbps`. |
 
 ### Simulate network bandwidth using the command-line mode
 
@@ -309,7 +311,7 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | action | — | action | Action of the experiment. | string | Set to `"occupied"` |
-| port | p | port | The specified port to be occupied. | string | string, such as "8080", required. |
+| port | p | port | The specified port to be occupied. | string | Required. Use a port from `1` to `65535`. |
 
 ### Simulate port occupation using the command-line mode
 
@@ -341,7 +343,7 @@ curl -X POST 172.16.112.130:31767/api/attack/network -H "Content-Type:applicatio
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment. | string | Set to "down". |
 | device | d | device | Name of the network interface card to bring down. | string | such as "eth0", required. |
-| duration | N/A | duration | Duration before Chaosd automatically brings the NIC back up. | string | such as "30s", required. |
+| duration | N/A | duration | Duration before Chaosd automatically brings the NIC back up. | string | Required. Use a positive duration such as `30s`. Immediate runs also accept seconds such as `30`. |
 
 ### Simulate NIC down using the command-line mode
 
@@ -376,11 +378,11 @@ Install iperf 2 on the physical node running Chaosd and on the target host. On t
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Action of the experiment. | string | Set to "flood". |
-| duration | N/A | duration | Duration of the traffic generation, in seconds. | string | such as "30", required. |
-| ip | i | ip-address | IP address of the iperf server that receives the UDP traffic. | string | such as "172.16.4.4", required. |
-| parallel | N/A | parallel | Number of parallel iperf client streams. | int32 | such as `1`. |
-| port | p | port | Port of the iperf server. | string | such as "5001", required. |
-| rate | r | rate | UDP traffic rate in iperf syntax. | string | such as "10M", required. |
+| duration | N/A | duration | How long to generate traffic. | string | Required. Use at least `10ms`. Immediate runs also accept seconds such as `30`. |
+| ip | i | ip-address | IP address of the iperf server that receives the UDP traffic. | string | Required. Specify one IP address. |
+| parallel | N/A | parallel | Number of parallel iperf client streams. | int32 | Positive integer. Defaults to `1`. |
+| port | p | port | Port of the iperf server. | string | Required. Use a port from `1` to `65535`. |
+| rate | r | rate | UDP traffic rate in iperf syntax. | string | Required. Use a positive iperf rate, such as `10M`. Keep the number and unit together. |
 
 ### Simulate network flood using the command-line mode
 

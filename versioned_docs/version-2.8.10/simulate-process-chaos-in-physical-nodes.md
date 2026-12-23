@@ -36,9 +36,9 @@ When running an experiment, remember to record the UID of the experiment. When y
 
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| `process` | p | process | The name or the identifier of the process into which faults are injected | string | The default value is `""`. |
-| `recover-cmd` | r | recover-cmd | The command to be run when recovering experiment | string | The default value is `""`. |
-| `signal` | s | signal | The provided value of the process signal | int | The default value is `9`. Currently, only `SIGKILL`, `SIGTERM`, and `SIGSTOP` are supported. |
+| `process` | p | process | The name or the identifier of the process into which faults are injected | string | Required. Specify a PID or exact process name. A name selects all matches. |
+| `recover-cmd` | r | recoverCmd | The command to be run when recovering experiment | string | The default value is `""`. |
+| `signal` | s | signal | The provided value of the process signal | int | The CLI defaults to `9`. HTTP requests must specify a positive signal number. |
 
 ### Simulate killing a process using the command-line mode
 
@@ -54,7 +54,7 @@ chaosd attack process kill -p python
 
 :::info
 
-Only the experiments whose `signal` is `SIGSTOP` or that configure `recover-cmd` can be recovered.
+Chaosd can resume processes paused with `SIGSTOP`. For other signals, supply a recovery command using `--recover-cmd` in the CLI or `recoverCmd` in JSON or PhysicalMachineChaos.
 
 :::
 
@@ -72,8 +72,8 @@ curl -X POST 172.16.112.130:31767/api/attack/process -H "Content-Type:applicatio
 
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| `process` | p | process | The name or the identifier of the process to be stopped | string | The default value is `""`. |
-| `signal` | — | signal | The provided value of the process signal | int | The default value is `9`. |
+| `process` | p | process | The name or the identifier of the process to be stopped | string | Required. Specify a PID or exact process name. A name selects all matches. |
+| `signal` | — | signal | The provided value of the process signal | int | The CLI command `process stop` sends `SIGSTOP` automatically. In HTTP requests, specify `19` on Linux amd64 or arm64. |
 
 ### Simulate stopping a process using the command-line mode
 
@@ -97,6 +97,6 @@ curl -X POST 172.16.112.130:31767/api/attack/process -H "Content-Type:applicatio
 
 :::info
 
-Only the experiments whose `signal` is `SIGSTOP` or that configure `recover-cmd` can be recovered.
+Chaosd can resume processes paused with `SIGSTOP`. For other signals, supply a recovery command using `--recover-cmd` in the CLI or `recoverCmd` in JSON or PhysicalMachineChaos.
 
 :::

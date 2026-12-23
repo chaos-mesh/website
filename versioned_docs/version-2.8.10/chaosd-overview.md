@@ -6,7 +6,7 @@ title: Chaosd Introduction
 
 :::info
 
-The Chaosd guides cover **Chaosd v1.5.0 and later**. Features that require a newer version are marked in the relevant sections. Chaosd is released separately from Chaos Mesh. The website's version selector refers to Chaos Mesh, not Chaosd. See [Chaosd releases](https://github.com/chaos-mesh/chaosd/releases) for version-specific changes.
+These guides use **Chaosd v1.7.1** for CLI and HTTP examples. For v1.5 and v1.6, check the version notes and [release history](https://github.com/chaos-mesh/chaosd/releases). The website version selector tracks Chaos Mesh. If you use Chaosd through a controller, check [PhysicalMachineChaos compatibility](simulate-physical-machine-chaos.md) before upgrading.
 
 :::
 
@@ -21,7 +21,7 @@ The CLI supports the following fault types. Run `chaosd attack <command> --help`
 | `stress` | CPU and memory pressure. |
 | `disk` | Read load, write load, and disk fill. |
 | `host` | Shutdown and reboot. |
-| `jvm` | Method latency, return values, exceptions, stress, garbage collection, and Byteman rules. |
+| `jvm` | Method latency, return values, exceptions, stress, garbage collection, Byteman rules, and MySQL client faults. |
 | `clock` | Time offsets in a target process. |
 | `kafka` | Disk fill, message flood, and broker I/O faults. |
 | `redis` | Sentinel faults and cache faults. |
@@ -34,9 +34,16 @@ In Chaosd v1.5.0, host and file faults are available through the CLI only. **Cha
 
 For the other fault types, the HTTP service accepts `POST /api/attack/<kind>`. The custom command endpoint uses `user_defined`. HTTP requests use JSON configuration fields, which can differ from CLI flag names.
 
+## Specify experiment parameters
+
+- In v1.7 and later, omit `--uid` or the JSON field `uid` to generate a UUID. If you supply one, use a valid UUID that no active experiment uses. An empty string or JSON `null` is invalid.
+- Omit optional parameters to use their defaults. Explicit `0` or `false` can change the behavior or fail validation. Write boolean flags as `--fallocate=false`. A space before `false` makes it a separate argument.
+- For HTTP requests with a `schedule`, set a positive `duration` for each run, such as `1m30s`. The `request` action for `http` is an exception. It finishes after `count` GET requests. You can optionally set a positive `duration` to control when the scheduler closes the run.
+- For immediate experiments, follow the duration rules for the selected action. For example, `network down` needs a duration, while disk reads and writes can finish after processing the requested amount of data.
+
 ## Operating environment
 
-The Chaosd v1.5.0 prebuilt archives support Linux **amd64** and **arm64**, and require **glibc 2.34 or later**. Older archives retain their original requirements. When building from source, runtime requirements depend on the libraries in the build environment.
+Prebuilt archives for Chaosd v1.5.0 and later support Linux **amd64** and **arm64**, and require **glibc 2.34 or later**. Older archives retain their original requirements. When building from source, runtime requirements depend on the libraries in the build environment.
 
 Clock injection is unsupported on arm64. Other runtime tools depend on the selected fault. For example, network faults use tools such as `tc`, `ipset`, and `iptables`; CPU stress uses `stress-ng`, and memory stress uses `memStress`. Run experiments with the privileges required by the target operation, often root or Linux capabilities.
 
@@ -46,12 +53,14 @@ Clock injection is unsupported on arm64. Other runtime tools depend on the selec
 
 The `latest` archives are no longer updated or published from `main`. Use a versioned release archive.
 
+Before upgrading from v1.6.0 to v1.7, recover active network experiments. Chaosd v1.7 needs additional information to reapply network rules when experiments overlap.
+
 :::
 
-1. Select a released Chaosd version and the architecture of the Linux host. Use `amd64` for x86-64 or `arm64` for AArch64. The following example uses v1.5.0.
+1. Select a released Chaosd version and the architecture of the Linux host. Use `amd64` for x86-64 or `arm64` for AArch64. The following example uses v1.7.1.
 
    ```bash
-   export CHAOSD_VERSION=v1.5.0
+   export CHAOSD_VERSION=v1.7.1
    export CHAOSD_ARCH=amd64
    ```
 

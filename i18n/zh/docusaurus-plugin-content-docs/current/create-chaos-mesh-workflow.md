@@ -182,25 +182,30 @@ podChaos:
 | 参数 | 类型 | 说明 | 默认值 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- | --- |
 | name | string | template 的名称，需要符合 DNS-1123 命名规范。 | 无 | 是 | any-name |
-| type | string | template 的类型。可选值有: Task、Serial、Parallel、Suspend、Schedule、AWSChaos、DNSChaos、GCPChaos、HTTPChaos、IOChaos、JVMChaos、KernelChaos、NetworkChaos、PodChaos、StressChaos、TimeChaos、StatusCheck | 无 | 是 | PodChaos |
-| deadline | string | template 持续的时间。 | 无 | 否 | '5m30s' |
-| children | []string | 声明该 template 下的子任务，当 type 为 Serial 或 Parallel 时需要配置该字段。 | 无 | 否 | ["any-chaos-1", "another-serial-2", "any-schedule"] |
-| task | Task | 配置自定义任务，当 type 为 Task 时需要配置该字段。详见 [Task 字段说明](#task-字段说明) | 无 | 否 |  |
-| conditionalBranches | []ConditionalBranch | 配置自定任务后的条件分支，当 type 为 Task 时可选配置该字段。详见 [ConditionalBranch 字段说明](#conditionalbranch-字段说明) | 无 | 否 |  |
-| awsChaos | object | 配置 AWSChaos，当 type 为 AWSChaos 时需要配置该字段。详见 [模拟 AWS 故障](simulate-aws-chaos.md) | 无 | 否 |  |
-| dnsChaos | object | 配置 DNSChaos，当 type 为 DNSChaos 时需要配置该字段。详见 [模拟 DNS 故障](simulate-dns-chaos-on-kubernetes.md) | 无 | 否 |  |
-| gcpChaos | object | 配置 GCPChaos，当 type 为 GCPChaos 时需要配置该字段。详见 [模拟 GCP 故障](simulate-gcp-chaos.md) | 无 | 否 |  |
-| httpChaos | object | 配置 HTTPChaos，当 type 为 HTTPChaos 时需要配置该字段。详见 [模拟 HTTP 故障](simulate-http-chaos-on-kubernetes.md) | 无 | 否 |  |
-| ioChaos | object | 配置 IOChaos，当 type 为 IOChaos 时需要配置该字段。详见 [模拟文件 I/O 故障](simulate-io-chaos-on-kubernetes.md) | 无 | 否 |  |
-| jvmChaos | object | 配置 JVMChaos，当 type 为 JVMChaos 时需要配置该字段。详见 [模拟 JVM 应用故障](simulate-jvm-application-chaos.md) | 无 | 否 |  |
-| kernelChaos | object | 配置 KernelChaos，当 type 为 KernelChaos 时需要配置该字段。详见 [模拟内核故障](simulate-kernel-chaos-on-kubernetes.md) | 无 | 否 |  |
-| networkChaos | object | 配置 NetworkChaos，当 type 为 NetworkChaos 时需要配置该字段。详见 [模拟网络故障](simulate-network-chaos-on-kubernetes.md) | 无 | 否 |  |
-| podChaos | object | 配置 PodChaos，当 type 为 PodChaos 时需要配置该字段。详见 [模拟 Pod 故障](simulate-pod-chaos-on-kubernetes.md) | 无 | 否 |  |
-| stressChaos | object | 配置 StressChaos，当 type 为 StressChaos 时需要配置该字段。详见 [模拟压力场景](simulate-heavy-stress-on-kubernetes.md) | 无 | 否 |  |
-| timeChaos | object | 配置 TimeChaos，当 type 为 TimeChaos 时需要配置该字段。详见 [模拟时间故障](simulate-time-chaos-on-kubernetes.md) | 无 | 否 |  |
-| schedule | object | 配置 Schedule，当 type 为 Schedule 时需要配置该字段。详见 [定义调度规则](define-scheduling-rules.md) | 无 | 否 |  |
-| statusCheck | object | 配置 StatusCheck，当 type 为 StatusCheck 时需要配置该字段。详见 [在工作流中进行状态检查](status-check-in-workflow.md) | 无 | 否 |  |
-| abortWithStatusCheck | bool | 配置当 StatusCheck 失败时是否终止工作流，当 type 为 StatusCheck 时可选配置该字段。 | `false` | 否 | `true` |
+| templateType | string | 模板类型。可选值为 `Task`、`Serial`、`Parallel`、`Suspend`、`Schedule`、`StatusCheck`、`AWSChaos`、`AzureChaos`、`BlockChaos`、`DNSChaos`、`GCPChaos`、`HTTPChaos`、`IOChaos`、`JVMChaos`、`KernelChaos`、`NetworkChaos`、`PhysicalMachineChaos`、`PodChaos`、`StressChaos`、`TimeChaos`。 | 无 | 是 | PodChaos |
+| deadline | string | 节点的时间限制。指定时必须使用正时长，例如 `30s`。 | 无 | `Suspend` 必填 | '5m30s' |
+| children | []string | 声明该 template 下的子任务，当 `templateType` 为 Serial 或 Parallel 时需要配置该字段。 | 无 | 否 | ["any-chaos-1", "another-serial-2", "any-schedule"] |
+| task | Task | 配置自定义任务，当 `templateType` 为 Task 时需要配置该字段。详见 [Task 字段说明](#task-字段说明) | 无 | 否 |  |
+| conditionalBranches | []ConditionalBranch | 配置自定任务后的条件分支，当 `templateType` 为 Task 时可选配置该字段。详见 [ConditionalBranch 字段说明](#conditionalbranch-字段说明) | 无 | 否 |  |
+| awsChaos | object | 配置 AWSChaos，当 `templateType` 为 AWSChaos 时需要配置该字段。详见 [模拟 AWS 故障](simulate-aws-chaos.md) | 无 | 否 |  |
+| azureChaos | object | [AzureChaos](simulate-azure-chaos.md) 的实验配置。 | 无 | `AzureChaos` 必填 |  |
+| blockChaos | object | [BlockChaos](simulate-block-chaos-on-kubernetes.md) 的实验配置。 | 无 | `BlockChaos` 必填 |  |
+| dnsChaos | object | 配置 DNSChaos，当 `templateType` 为 DNSChaos 时需要配置该字段。详见 [模拟 DNS 故障](simulate-dns-chaos-on-kubernetes.md) | 无 | 否 |  |
+| gcpChaos | object | 配置 GCPChaos，当 `templateType` 为 GCPChaos 时需要配置该字段。详见 [模拟 GCP 故障](simulate-gcp-chaos.md) | 无 | 否 |  |
+| httpChaos | object | 配置 HTTPChaos，当 `templateType` 为 HTTPChaos 时需要配置该字段。详见 [模拟 HTTP 故障](simulate-http-chaos-on-kubernetes.md) | 无 | 否 |  |
+| ioChaos | object | 配置 IOChaos，当 `templateType` 为 IOChaos 时需要配置该字段。详见 [模拟文件 I/O 故障](simulate-io-chaos-on-kubernetes.md) | 无 | 否 |  |
+| jvmChaos | object | 配置 JVMChaos，当 `templateType` 为 JVMChaos 时需要配置该字段。详见 [模拟 JVM 应用故障](simulate-jvm-application-chaos.md) | 无 | 否 |  |
+| kernelChaos | object | 配置 KernelChaos，当 `templateType` 为 KernelChaos 时需要配置该字段。详见 [模拟内核故障](simulate-kernel-chaos-on-kubernetes.md) | 无 | 否 |  |
+| networkChaos | object | 配置 NetworkChaos，当 `templateType` 为 NetworkChaos 时需要配置该字段。详见 [模拟网络故障](simulate-network-chaos-on-kubernetes.md) | 无 | 否 |  |
+| physicalmachineChaos | object | [PhysicalMachineChaos](simulate-physical-machine-chaos.md) 的实验配置。 | 无 | `PhysicalMachineChaos` 必填 |  |
+| podChaos | object | 配置 PodChaos，当 `templateType` 为 PodChaos 时需要配置该字段。详见 [模拟 Pod 故障](simulate-pod-chaos-on-kubernetes.md) | 无 | 否 |  |
+| stressChaos | object | 配置 StressChaos，当 `templateType` 为 StressChaos 时需要配置该字段。详见 [模拟压力场景](simulate-heavy-stress-on-kubernetes.md) | 无 | 否 |  |
+| timeChaos | object | 配置 TimeChaos，当 `templateType` 为 TimeChaos 时需要配置该字段。详见 [模拟时间故障](simulate-time-chaos-on-kubernetes.md) | 无 | 否 |  |
+| schedule | object | 配置 Schedule，当 `templateType` 为 Schedule 时需要配置该字段。详见 [定义调度规则](define-scheduling-rules.md) | 无 | 否 |  |
+| statusCheck | object | 配置 StatusCheck，当 `templateType` 为 StatusCheck 时需要配置该字段。详见 [在工作流中进行状态检查](status-check-in-workflow.md) | 无 | 否 |  |
+| abortWithStatusCheck | bool | 配置当 StatusCheck 失败时是否终止工作流，当 `templateType` 为 StatusCheck 时可选配置该字段。 | `false` | 否 | `true` |
+
+提交 Workflow 时，Chaos Mesh 会校验内嵌的实验配置。对于 `templateType: Schedule`，`schedule.concurrencyPolicy` 默认为 `Forbid`。`schedule.startingDeadlineSeconds` 可省略，填写时必须为正整数。所有 `physicalmachineChaos` 配置块都必须省略 `uid`，包括 Schedule 节点中的配置块。
 
 :::info
 

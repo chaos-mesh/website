@@ -49,9 +49,9 @@ curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/js
 | `class` | `c` | class | Java 类的名称 | string 类型 | 必须配置 |
 | `exception` | 无 | exception | 抛出的自定义异常 | string 类型 | 必须配置 |
 | `method` | `m` | method | 方法名称 | string 类型 | 必须配置 |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟抛出自定义异常场景
 
@@ -86,9 +86,9 @@ curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/js
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "gc" |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟触发垃圾回收场景
 
@@ -128,11 +128,11 @@ curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/js
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "latency" |
 | `class` | c | class | Java 类的名称 | string 类型 | 必须配置 |
-| `latency` | 无 | latency | 增加方法的延迟时间 | int 类型 | 必须配置，单位为 ms |
+| `latency` | 无 | latency | 增加方法的延迟时间 | int 或 string | 必填。使用正整数毫秒数或 `1.5s` 等正时长。 |
 | `method` | `m` | method | 方法名称 | string 类型 | 必须配置 |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟增加方法延迟场景
 
@@ -169,10 +169,10 @@ curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/js
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "return" |
 | `class` | c | class | Java 类的名称 | string 类型 | 必须配置 |
 | `method` | `m` | method | 方法名称 | string 类型 | 必须配置 |
-| `value` | 无 | value | 指定方法的返回值 | string 类型 | 必须配置。目前支持数字和字符串类型的返回值，如果为字符串，则需要使用双引号，例如："chaos"。 |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `value` | 无 | value | 指定方法的返回值 | string 类型 | 填写 Byteman 表达式，例如 `999` 或 `"chaos"`。对于 `void` 方法请省略此项。 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟修改方法返回值场景
 
@@ -209,11 +209,11 @@ curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/js
 | 配置项 | 配置缩写 | 服务模式字段 | 说明 | 类型 | 值 |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "rule-data" |
-| `path` | 无 | — | 指定 Byteman 配置文件的路径 | string 类型 | 必须配置 |
-| `rule-data` | — | rule-data | 指定 Byteman 配置数据 | string 类型 | 必须配置 |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `path` | p | — | 指定 Byteman 配置文件的路径 | string 类型 | 命令行使用 `jvm rule-file` 时必填。 |
+| — | — | rule-data | 指定 Byteman 配置数据 | string 类型 | HTTP 请求的 `action` 为 `rule-data` 时必填。 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟设置 Byteman 配置文件触发故障场景
 
@@ -278,9 +278,9 @@ curl -X POST 127.0.0.1:31767/api/attack/jvm -H "Content-Type:application/json" -
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "stress" |
 | `cpu-count` | 无 | cpu-count | 增加 CPU 压力所使用的 CPU 核的数量 | int 类型 | `cpu-count` 和 `mem-type` 中必须配置一个 |
 | `mem-type` | 无 | mem-type | OOM 的类型 | string 类型 | 目前支持 'stack' 和 'heap' 两种 OOM 类型。`cpu-count` 和 `mem-type` 中必须配置一个。 |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟增加 JVM 压力场景
 
@@ -319,13 +319,13 @@ Chaosd 支持在 MySQL 的 Java 客户端执行指定类型的 SQL 语句时对�
 | `action` | — | action | 实验的行为 | string 类型 | 设置为 "mysql" |
 | `database` | `d` | database | 可匹配的指定的数据库名称 | string 类型 | 默认为 `""`（即匹配所有的数据库），如 `"test"` |
 | `exception` | 无 | exception | 抛出的自定义异常信息 | string 类型 | `exception` 和 `latency` 中必须配置一个，如 `"BOOM"` |
-| `latency` | 无 | latency | 执行 SQL 的延迟时间 | int 类型 | 单位为毫秒 (ms)，如 `1000`。`exception` 和 `latency` 中必须配置一个 |
-| `mysql-connector-version` | `v` | mysql-connector-version | 使用的 MySQL 客户端 (mysql-connector-java) 的版本 | string 类型 | 对于 `5.X.X` 版本设置为 `5`，对于 `8.X.X` 版本设置为 `8`。默认值为 `8` |
+| `latency` | 无 | latency | 执行 SQL 的延迟时间 | int 或 string | 省略 `exception` 时，指定正整数毫秒数或 `1.5s` 等正时长。 |
+| `mysql-connector-version` | `v` | mysql-connector-version | 使用的 MySQL 客户端 (mysql-connector-java) 的版本 | string 类型 | 必填。根据 Connector/J 主版本指定 `"5"` 或 `"8"`。 |
 | `sql-type` | 无 | sql-type | 可匹配的 SQL 类型 | string 类型 | 可选值为 `"select"`、`"update"`、`"insert"`、`"replace"`、`"delete"`。默认值为 `""`（即匹配所有类型的 SQL） |
 | `table` | `t` | table | 可匹配的指定的表名称 | string 类型 | 默认为 `""`（即匹配所有的表），如 `"t1"` |
-| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必须配置 |
-| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 默认为 `9288` |
-| `uid` | 无 | uid | 实验的编号 | string 类型 | 可以不配置，因为 Chaosd 会随机生成一个 |
+| `pid` | 无 | pid | 需要注入故障的 Java 进程号 | int 类型 | 必填。使用正整数 PID。 |
+| `port` | 无 | port | 附加到 Java 进程 agent 的端口号，通过该端口号将故障注入到 Java 进程 | int 类型 | 范围为 `1` 到 `65535`，默认值为 `9288`。 |
+| `uid` | 无 | uid | 实验的编号 | string 类型 | 省略时自动生成 UUID，也可指定尚未使用的 UUID。 |
 
 ### 使用命令行模式模拟对 MySQL Java 客户端注入故障场景
 
@@ -377,7 +377,7 @@ chaosd attack jvm mysql --help
    假设 `mysqldemo` 的 PID（需要注入故障的 Java 进程号） 为 `12345`，通过以下命令在该应用程序中注入故障：
 
    ```bash
-   chaosd attack jvm mysql --database mysql --table user --port 9288 --exception "BOOM" --pid 12345
+   chaosd attack jvm mysql --mysql-connector-version 8 --database mysql --table user --port 9288 --exception "BOOM" --pid 12345
    ```
 
    注入故障后，正在执行与 `mysql.user` 表相关的 SQL 语句时，应用程序会返回异常信息 `BOOM`。确认该结果后，再次向 `mysqldemo` 发送查询请求：
@@ -403,5 +403,5 @@ Chaosd 支持在 MySQL 的 Java 客户端执行指定类型的 SQL 语句时对�
    假设 `mysqldemo` 的 PID（需要注入故障的 Java 进程号） 为 `12345`，通过以下命令在该应用程序中注入故障：
 
    ```bash
-   curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/json" -d '{"action":"mysql","database":"mysql", "table":"user", "port":9288, "exception":"boom", "pid":12345}'
+   curl -X POST 172.16.112.130:31767/api/attack/jvm -H "Content-Type:application/json" -d '{"action":"mysql","mysql-connector-version":"8","database":"mysql", "table":"user", "port":9288, "exception":"boom", "pid":12345}'
    ```

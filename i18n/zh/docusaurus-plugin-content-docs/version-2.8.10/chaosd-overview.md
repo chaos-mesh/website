@@ -6,7 +6,7 @@ title: Chaosd 组件简介
 
 :::info
 
-Chaosd 文档适用于 **Chaosd v1.5.0 及以上版本**。需要更高版本的功能会在对应章节中注明。Chaosd 与 Chaos Mesh 独立发布，网站的版本选择器对应 Chaos Mesh 版本，不是 Chaosd 版本。各版本的改动请参阅 [Chaosd 发布说明](https://github.com/chaos-mesh/chaosd/releases)。
+本文档以 **Chaosd v1.7.1** 为例介绍命令行和 HTTP 接口。使用 v1.5 或 v1.6 时，请查看各节的版本说明和[发布记录](https://github.com/chaos-mesh/chaosd/releases)。网站的版本选择器对应 Chaos Mesh 版本。通过控制器使用 Chaosd 时，升级前请检查 [PhysicalMachineChaos 的兼容性](simulate-physical-machine-chaos.md)。
 
 :::
 
@@ -21,7 +21,7 @@ Chaosd 文档适用于 **Chaosd v1.5.0 及以上版本**。需要更高版本的
 | `stress`       | CPU 和内存压力。                                                                    |
 | `disk`         | 磁盘读负载、写负载和磁盘填充。                                                      |
 | `host`         | 关机和重启。                                                                        |
-| `jvm`          | 方法延迟、修改返回值、抛出异常、压力、垃圾回收和 Byteman 规则。                     |
+| `jvm`          | 方法延迟、修改返回值、抛出异常、压力、垃圾回收、Byteman 规则和 MySQL 客户端故障。   |
 | `clock`        | 目标进程的时间偏移。                                                                |
 | `kafka`        | 磁盘填充、消息洪泛和 broker I/O 故障。                                              |
 | `redis`        | Sentinel 故障和缓存故障。                                                           |
@@ -34,9 +34,16 @@ Chaosd 文档适用于 **Chaosd v1.5.0 及以上版本**。需要更高版本的
 
 其他故障类型可通过 HTTP 服务的 `POST /api/attack/<kind>` 创建实验，自定义命令对应的路径使用 `user_defined`。HTTP 请求使用 JSON 配置字段，字段名称可能与命令行参数不同。
 
+## 设置实验参数
+
+- 从 v1.7 开始，省略 `--uid` 或 JSON 字段 `uid` 时，Chaosd 会自动生成 UUID。手动指定时，请使用未被活动实验占用的合法 UUID。空字符串和 JSON `null` 均无效。
+- 使用默认值时请省略可选参数。显式传入 `0` 或 `false` 可能改变行为或导致校验失败。布尔参数应写成 `--fallocate=false`，用空格分隔时，命令行会将 `false` 视为额外的位置参数。
+- 在 HTTP 请求中设置 `schedule` 时，请为每次执行指定正的 `duration`，例如 `1m30s`。例外是 `http` 的 `request` 操作，它发完 `count` 次 GET 请求后就结束。此时可选的 `duration` 必须为正值，用于指定调度器何时结束本次运行。
+- 立即执行时，时长要求取决于故障类型。例如，`network down` 需要指定时长，而磁盘读写可以在处理完指定数据量后自行结束。
+
 ## 运行环境
 
-Chaosd v1.5.0 的预编译压缩包支持 Linux **amd64** 和 **arm64**，要求 **glibc 2.34 及以上版本**。旧压缩包保留原有要求。从源码构建时，运行要求取决于构建环境使用的库。
+Chaosd v1.5.0 及以上版本的预编译压缩包支持 Linux **amd64** 和 **arm64**，要求 **glibc 2.34 及以上版本**。旧压缩包保留原有要求。从源码构建时，运行要求取决于构建环境使用的库。
 
 arm64 不支持时间偏移故障。其他运行工具取决于所选故障。例如，网络故障使用 `tc`、`ipset` 和 `iptables` 等工具，CPU 压力使用 `stress-ng`，内存压力使用 `memStress`。运行实验时需要具备目标操作所需的权限，通常为 root 或相应的 Linux capabilities。
 
@@ -46,12 +53,14 @@ arm64 不支持时间偏移故障。其他运行工具取决于所选故障。�
 
 `latest` 压缩包不再从 `main` 分支更新或发布。请使用带版本号的发布压缩包。
 
+从 v1.6.0 升级到 v1.7 前，请先恢复正在运行的网络实验。多个实验同时生效时，Chaosd v1.7 需要额外的记录才能重新应用网络规则。
+
 :::
 
-1. 选择已发布的 Chaosd 版本和 Linux 主机的架构。x86-64 使用 `amd64`，AArch64 使用 `arm64`。以下示例使用 v1.5.0。
+1. 选择已发布的 Chaosd 版本和 Linux 主机的架构。x86-64 使用 `amd64`，AArch64 使用 `arm64`。以下示例使用 v1.7.1。
 
    ```bash
-   export CHAOSD_VERSION=v1.5.0
+   export CHAOSD_VERSION=v1.7.1
    export CHAOSD_ARCH=amd64
    ```
 

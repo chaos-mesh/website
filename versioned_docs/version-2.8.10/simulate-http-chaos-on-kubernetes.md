@@ -126,9 +126,9 @@ Common fields are meaningful when the `target` of fault injection is `Request` o
 | `mode` | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random pod), `all` (selecting all eligible pods), `fixed` (selecting a specified number of eligible pods), `fixed-percent` (selecting a specified percentage of Pods from the eligible pods), and `random-max-percent` (selecting the maximum percentage of Pods from the eligible pods). |  | yes | `one` |
 | `value` | string | Provides parameters for the `mode` configuration depending on the value of `mode`. |  | no | 1 |
 | `target` | string | Specifies whether the target of fault injection is `Request` or `Response`. The [`target`-related fields](#description-for-target-related-fields) should be configured at the same time. |  | yes | Request |
-| `port` | int32 | The TCP port that the target service listens on. |  | yes | 80 |
+| `port` | int32 | TCP port of the target service. Must be positive. |  | yes | 80 |
 | `path` | string | The URI path of the target request. Supports wildcard matching. | Takes effect on all paths by default. | no | /api/\* |
-| `method` | string | The HTTP method of the target request. | Takes effect for all methods by default. | no | GET |
+| `method` | string | For `target: Request`, specify one of `GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `OPTIONS`, `TRACE`, `CONNECT`. | Takes effect for all methods by default. | no | GET |
 | `request_headers` | map[string]string | Matches the request headers of the target request. | Takes effect for all requests by default. | no | Content-Type: application/json |
 | `abort` | bool | Indicates whether to inject the fault that interrupts the connection. | false | no | true |
 | `delay` | string | Specifies the time for a delay fault. | 0 | no | 10s |
@@ -137,8 +137,7 @@ Common fields are meaningful when the `target` of fault injection is `Request` o
 | `patch.headers` | [][]string | Specifies the key-value pairs appended to the request headers or response headers by the patch fault. |  | no | - [Set-Cookie, one cookie] |
 | `patch.body.type` | string | Specifies the type of the patch fault applied to the request body or response body. Currently, only [`JSON`](https://tools.ietf.org/html/rfc7396) is supported. |  | no | JSON |
 | `patch.body.value` | string | Specifies the content of the patch fault applied to the request body or response body. |  | no | `{"foo": "bar"}` |
-| `duration` | string | Specifies the duration of the experiment. |  | yes | 30s |
-| `scheduler` | string | Specifies the scheduling rules for the time of the experiment. |  | no | 5 \* \* \* \* |
+| `duration` | string | Specifies the duration of the experiment. |  | no | 30s |
 | `tls.secretName` | string | Specifies the name of the required Secret resource. |  | no | "http-tls-scr" |
 | `tls.secretNamespace` | string | Specifies the namespace of the Secret named by `tls.secretName`. |  | no | "chaos-mesh" |
 | `tls.certName` | string | Specifies the name of the certificate file in the Secret, for example `tls.crt`. |  | no | "tls.crt" |

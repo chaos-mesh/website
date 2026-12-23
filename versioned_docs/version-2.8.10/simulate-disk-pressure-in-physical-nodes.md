@@ -10,6 +10,8 @@ This document describes how to use Chaosd to simulate disk faults. This feature 
 
 Disk read and write workloads stop when the requested data size is reached or `duration` expires, whichever happens first. Use a duration such as `30s` or `1m`; an empty value sets no workload deadline. This deadline behavior was fixed in v1.5.0 and applies to both CLI and service mode. It does not apply to disk fill.
 
+In Chaosd v1.7.1, a bare integer in `size` denotes MiB. For example, `1` and `1M` both mean 1,048,576 bytes. Use `1G` for 1,073,741,824 bytes or `1GB` for 1,000,000,000 bytes.
+
 :::
 
 Before creating an experiment, you can run the following command to check the types of disk faults that are supported by Chaosd:
@@ -48,9 +50,9 @@ Simulating disk read load is a one-time operation, so the experiment does not ne
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Actions of the experiment | string | Set to `"read-payload"` |
 | `path` | p | path | Specifies the file path to read the data. If this parameter is not specified, or the parameter value is set to an empty string, Chaosd reads from the virtual disk files mounted in the "/" directory. Depending on the permissions to read the files, you might be required to run this program using certain permissions. | string | Default: `""` |
-| `process-num` | n | payload-process-num | Specifies the number of concurrently running [dd](https://man7.org/linux/man-pages/man1/dd.1.html) programs to be used. | uint8 | Default: `1`; range: `1` to `255` |
-| `size` | s | size | Specifies the volume of data to be read. It is the total size of data that dd reads. | string | Default: `""`; **required**; the legal form is the combination of an integer and a unit, such as `1M` or `512kB`. Supported units are c=1, w=2, b=512, kB=1000, K=1024, MB=1000\*1000, M=1024\*1024, GB=1000\*1000\*1000, G=1024\*1024\*1024\*1024 BYTE and so on. |
-| `duration` | None | duration | Maximum read/write workload duration, such as `30s`. The workload can finish earlier after processing the requested data size. | string | Default: `""`, no workload deadline. |
+| `process-num` | n | payload-process-num | Specifies the number of concurrently running [dd](https://man7.org/linux/man-pages/man1/dd.1.html) programs to be used. | uint8 | `1` to `255`. Defaults to `1`. |
+| `size` | s | size | Specifies the volume of data to be read. It is the total size of data that dd reads. | string | Required. Use a positive size such as `100MiB` with at least one byte per process. |
+| `duration` | None | duration | Maximum read/write workload duration, such as `30s`. The workload can finish earlier after processing the requested data size. | string | For immediate runs, omit this field or use a positive duration such as `30s`. |
 
 ### Simulate disk read load using the command-line mode
 
@@ -80,9 +82,9 @@ curl -X POST 172.16.112.130:31767/api/attack/disk -H "Content-Type:application/j
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Actions of the experiment | string | Set to `"write-payload"` |
 | `path` | p | path | Specifies the file path to write the data. If this parameter is not specified, or the parameter value is set to an empty string, a temporary file will be created in the program execution directory. Depending on the permissions to write the files, you might be required to run this program using certain permissions. | string | Default: `""` |
-| `process-num` | n | payload-process-num | Specifies the number of concurrently running [dd](https://man7.org/linux/man-pages/man1/dd.1.html) programs to be used. | uint8 | Default: `1`; range: `1` to `255` |
-| `size` | s | size | Specifies the volume of data to be written. It is the total size of data that dd writes. | string | Default: `""`; **required**; the legal form is the combination of an integer and a unit, such as `1M` or `512kB`. Supported units are c=1, w=2, b=512, kB=1000, K=1024, MB=1000\*1000, M=1024\*1024, GB=1000\*1000\*1000, G=1024\*1024\*1024\*1024 BYTE and so on. |
-| `duration` | None | duration | Maximum read/write workload duration, such as `30s`. The workload can finish earlier after processing the requested data size. | string | Default: `""`, no workload deadline. |
+| `process-num` | n | payload-process-num | Specifies the number of concurrently running [dd](https://man7.org/linux/man-pages/man1/dd.1.html) programs to be used. | uint8 | `1` to `255`. Defaults to `1`. |
+| `size` | s | size | Specifies the volume of data to be written. It is the total size of data that dd writes. | string | Required. Use a positive size such as `100MiB` with at least one byte per process. |
+| `duration` | None | duration | Maximum read/write workload duration, such as `30s`. The workload can finish earlier after processing the requested data size. | string | For immediate runs, omit this field or use a positive duration such as `30s`. |
 
 ### Simulate disk write load using the command-line mode
 
@@ -111,12 +113,14 @@ curl -X POST 172.16.112.130:31767/api/attack/disk -H "Content-Type:application/j
 | Configuration item | Abbreviation | Service mode field | Description | Type | Value |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `action` | — | action | Actions of the experiment | string | Set to `"fill"` |
-| `fallocate` | f | fallocate | If this parameter is set to `true`, Linux is used to call fallocate to quickly apply for disk space and size must be greater than `0`. If this parameter is set to `false`, Linux is used to call dd to fill disks at a relatively slow pace. | bool | Default: `true` |
+| `fallocate` | f | fallocate | Reserve space with `fallocate` or write zeros with `dd`. | bool | Defaults to `true` in the CLI and HTTP API. Use `--fallocate=false` for `dd`. |
 | `path` | p | path | Specifies the file path to write the data. If this parameter is not specified, or the parameter value is set to an empty string, a temporary file will be created in the program execution directory. Depending on the permissions to write the files, you might be required to run this program using certain permissions. | string | Default: `""` |
-| `percent` | c | percent | Specifies the percentage of disk size to be filled. | string | Default: `""`; a positive integer of the uint type is acceptable; you must set one of `size` or `percent` (both items **cannot** be `""` at the same time). |
-| `size` | s | size | Specifies the volume of data to be written. | string | Default: `""`; the legal form is the combination of an integer and a unit, such as `1M` or `512kB`. Supported units are c=1, w=2, b=512, kB=1000, K=1024, MB=1000\*1000, M=1024\*1024, GB=1000\*1000\*1000, G=1024\*1024\*1024\*1024 BYTE and so on. You must set one of `size` or `percent` (both items **cannot** be `""` at the same time). |
+| `percent` | c | percent | Specifies the percentage of disk size to be filled. | string | Integer from `1` to `100`, such as `50` or `50%`. Omit `size` when using this field. |
+| `size` | s | size | Specifies the volume of data to be written. | string | Positive size such as `1GiB`. Specify exactly one of `size` and `percent`. |
 
 ### Simulate disk fill using the command-line mode
+
+For [PhysicalMachineChaos](simulate-physical-machine-chaos.md), set `disk-fill.size`. The CRD has no `percent` field for disk fill. Its `fill-by-fallocate` flag defaults to `false`.
 
 ```bash
 chaosd attack disk fill -h
