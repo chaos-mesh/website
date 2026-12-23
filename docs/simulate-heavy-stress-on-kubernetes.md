@@ -16,6 +16,8 @@ You can create experiments using either Chaos Dashboard or the YAML configuratio
 
 2. In the **Choose a Target** area, choose **STRESS TEST** and fill out the experiment information. For specific configuration fields, refer to the description in [Configuration Description](#field-description).
 
+   To pass arguments directly to `stress-ng`, expand **More Options** and enter them in **Options of stress-ng**, for example `--cpu 2 --cpu-load 50`. You can leave the CPU and memory worker counts unset.
+
    ![StressChaos Experiment](./img/stresschaos-exp.png)
 
 3. Fill out the experiment information, and specify the experiment scope and the scheduled experiment duration:
@@ -53,6 +55,23 @@ You can create experiments using either Chaos Dashboard or the YAML configuratio
    kubectl apply -f memory-stress.yaml
    ```
 
+Use `stressors` when possible. For additional `stress-ng` options, you can use the experimental `stressngStressors` field on its own. This example runs two CPU workers for 30 seconds at a target load of 50% each.
+
+```yaml
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: cpu-stress-example
+  namespace: chaos-mesh
+spec:
+  mode: one
+  selector:
+    labelSelectors:
+      app: app1
+  duration: '30s'
+  stressngStressors: '--cpu 2 --cpu-load 50'
+```
+
 ### Field description
 
 The fields in the YAML configuration file are described in the following table:
@@ -61,15 +80,17 @@ The fields in the YAML configuration file are described in the following table:
 | --- | --- | --- | --- | --- | --- |
 | duration | string | Specifies the duration of the experiment. | None | No | `30s` |
 | stressors | [Stressors](#stressors) | Configure `cpu`, `memory`, or both. | None | If `stressngStressors` is empty |  |
-| stressngStressors | string | Experimental field for raw `stress-ng` arguments. See the limitation below. | None | If `stressors` is omitted |  |
+| stressngStressors | string | Raw arguments for `stress-ng`, separated by whitespace. | None | If `stressors` is omitted | `--cpu 2 --cpu-load 50` |
 | mode | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random Pod), `all` (selecting all eligible Pods), `fixed` (selecting a specified number of eligible Pods), `fixed-percent` (selecting a specified percentage of Pods from the eligible Pods), and `random-max-percent` (selecting the maximum percentage of Pods from the eligible Pods). | None | Yes | `one` |
 | value | string | Provides a parameter for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of Pods. | None | No | 1 |
 | containerNames | []string | Specifies the name of the container into which the fault is injected. | None | No | `["nginx"]` |
 | selector | struct | Specifies the target Pod. For details, refer to [Define the Scope of Chaos Experiments](./define-chaos-experiment-scope.md). | None | Yes |  |
 
+Chaos Mesh treats an empty or whitespace-only `stressngStressors` value as unset. Otherwise, `stressngStressors` overrides both the CPU and memory settings in `stressors`.
+
 :::warning
 
-Use `stressors` and omit `stressngStressors`. The webhook accepts a nonempty `stressngStressors` value, but the controller skips `stressors` and sends no CPU or memory arguments to the daemon. As a result, the experiment can start without generating any load.
+Before upgrading, check existing Schedule and Workflow templates. Earlier versions could ignore `stressngStressors`. After the upgrade, those arguments take effect on the next run. Remove `stressngStressors` if you want to use only `stressors`.
 
 :::
 
@@ -92,7 +113,7 @@ Use `stressors` and omit `stressngStressors`. The webhook accepts a nonempty `st
 
 :::info
 
-To avoid the high CPU load caused by the read and write pressure from `stress-ng`, Chaos Mesh uses [memStress](https://github.com/chaos-mesh/memStress) to simulate memory stress, because memStress consumes actual memory instead of applying read and write pressure to memory.
+Chaos Mesh uses [memStress](https://github.com/chaos-mesh/memStress) for `stressors.memory`. If you specify memory stress through `stressngStressors`, Chaos Mesh runs `stress-ng` instead.
 
 :::
 

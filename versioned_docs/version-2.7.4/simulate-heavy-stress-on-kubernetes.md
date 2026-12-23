@@ -61,11 +61,17 @@ The fields in the YAML configuration file are described in the following table:
 | --- | --- | --- | --- | --- | --- |
 | duration | string | Specifies the duration of the experiment. | None | Yes | `30s` |
 | stressors | [Stressors](#stressors) | Specifies the stress on CPU or memory. | None | No |  |
-| stressngStressors | string | Specifies the stress-ng parameter to reach richer stress injection | None | No | `--clone 2` |
+| stressngStressors | string | This version does not forward these arguments to `stress-ng`. Omit this field. | None | No |  |
 | mode | string | Specifies the mode of the experiment. The mode options include `one` (selecting a random Pod), `all` (selecting all eligible Pods), `fixed` (selecting a specified number of eligible Pods), `fixed-percent` (selecting a specified percentage of Pods from the eligible Pods), and `random-max-percent` (selecting the maximum percentage of Pods from the eligible Pods). | None | Yes | `one` |
 | value | string | Provides a parameter for the `mode` configuration, depending on `mode`. For example, when `mode` is set to `fixed-percent`, `value` specifies the percentage of Pods. | None | No | 1 |
 | containerNames | []string | Specifies the name of the container into which the fault is injected. | None | No | `["nginx"]` |
 | selector | struct | Specifies the target Pod. For details, refer to [Define the Scope of Chaos Experiments](./define-chaos-experiment-scope.md). | None | Yes |  |
+
+:::warning
+
+In Chaos Mesh 2.7.4, use `stressors` and omit `stressngStressors`. A nonempty `stressngStressors` value causes the controller to skip `stressors`, so the experiment cannot generate the requested load.
+
+:::
 
 #### Stressors
 

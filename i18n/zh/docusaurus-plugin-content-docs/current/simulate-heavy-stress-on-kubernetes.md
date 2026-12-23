@@ -16,6 +16,8 @@ Chaos Mesh 提供的 StressChaos 实验类型可用于模拟容器内压力的�
 
 2. 在“**选择目标**”区域选择“**压力测试**”，然后填写实验内容，配置字段详见[配置说明](#字段说明)中的介绍。
 
+   要直接传入 `stress-ng` 参数，展开**更多选项**，在 **Options of stress-ng** 中输入参数，例如 `--cpu 2 --cpu-load 50`。此时无需填写 CPU 或内存的 worker 数量。
+
    ![StressChaos 实验](./img/stresschaos-exp.png)
 
 3. 填写实验信息，指定实验范围以及计划的实验运行时间：
@@ -53,6 +55,23 @@ Chaos Mesh 提供的 StressChaos 实验类型可用于模拟容器内压力的�
    kubectl apply -f memory-stress.yaml
    ```
 
+建议优先使用 `stressors`。如需更多 `stress-ng` 选项，可以单独设置实验性字段 `stressngStressors`。下面的示例运行两个 CPU worker，每个 worker 的目标负载为 50%，持续 30 秒。
+
+```yaml
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: cpu-stress-example
+  namespace: chaos-mesh
+spec:
+  mode: one
+  selector:
+    labelSelectors:
+      app: app1
+  duration: '30s'
+  stressngStressors: '--cpu 2 --cpu-load 50'
+```
+
 ### 字段说明
 
 以上 YAML 配置文件中的字段说明如下：
@@ -61,15 +80,17 @@ Chaos Mesh 提供的 StressChaos 实验类型可用于模拟容器内压力的�
 | --- | --- | --- | --- | --- | --- |
 | duration | string | 指定具体实验的持续时间 | 无 | 否 | `30s` |
 | stressors | [Stressors](#stressors) | 指定 `cpu`、`memory` 或同时指定两者。 | 无 | `stressngStressors` 为空时必填 |  |
-| stressngStressors | string | 用于传入 `stress-ng` 原始参数的实验性字段，使用限制见下文。 | 无 | 省略 `stressors` 时必填 |  |
+| stressngStressors | string | 传给 `stress-ng` 的原始参数，以空白字符分隔。 | 无 | 省略 `stressors` 时必填 | `--cpu 2 --cpu-load 50` |
 | mode | string | 指定实验的运行方式，可选择的方式包括：`one`（表示随机选出一个符合条件的 Pod）、`all`（表示选出所有符合条件的 Pod）、`fixed`（表示选出指定数量且符合条件的 Pod）、`fixed-percent`（表示选出占符合条件的 Pod 中指定百分比的 Pod）、`random-max-percent`（表示选出占符合条件的 Pod 中不超过指定百分比的 Pod） | 无 | 是 | `one` |
 | value | string | 取决于 `mode` 的配置，为 `mode` 提供对应的参数。例如，当你将 `mode` 配置为 `fixed-percent` 时，`value` 用于指定 Pod 的百分比 | 无 | 否 | 1 |
 | containerNames | []string | 指定注入的容器名称 | 无 | 否 | `["nginx"]` |
 | selector | struct | 指定注入故障的目标 Pod，详情请参考[定义实验范围](./define-chaos-experiment-scope.md) | 无 | 是 |  |
 
+如果 `stressngStressors` 为空或仅含空白字符，Chaos Mesh 会使用 `stressors`。否则，Chaos Mesh 会使用 `stressngStressors` 中的参数运行 `stress-ng`，忽略 `stressors` 中的 CPU 和内存配置。
+
 :::warning
 
-请使用 `stressors` 并省略 `stressngStressors`。当 `stressngStressors` 非空时，配置可以通过 webhook 校验，但控制器会跳过 `stressors`，也不会向 Chaos Daemon 发送 CPU 或内存压力参数，导致实验启动后没有产生负载。
+升级前，请检查已有的 Schedule 和 Workflow 模板。旧版本可能没有执行 `stressngStressors` 中的参数。升级后，这些参数将在下次运行时生效。如果只想使用 `stressors`，请删除 `stressngStressors`。
 
 :::
 
@@ -92,7 +113,7 @@ Chaos Mesh 提供的 StressChaos 实验类型可用于模拟容器内压力的�
 
 :::info
 
-为避免因 `stress-ng` 施加读写压力而造成的高 CPU 负载，Chaos Mesh 使用 [memStress](https://github.com/chaos-mesh/memStress) 模拟内存压力的方法。这是因为 memStress 模拟内存压力的方法会占用实际内存，而不是对内存施加读写压力。
+Chaos Mesh 使用 [memStress](https://github.com/chaos-mesh/memStress) 执行 `stressors.memory` 配置的内存压力。通过 `stressngStressors` 传入的内存压力参数由 `stress-ng` 执行。
 
 :::
 
