@@ -35,7 +35,7 @@ spec:
       namespaces:
         - default
       labelSelectors:
-        'app': 'web-show'
+        'app': 'example-app'
     delay:
       latency: '10ms'
       correlation: '100'
@@ -59,7 +59,7 @@ spec:
     namespaces:
       - default
     labelSelectors:
-      'app': 'web-show'
+      'app': 'example-app'
   delay:
     latency: '10ms'
     correlation: '100'
@@ -133,7 +133,7 @@ spec:
       namespaces:
         - default
       labelSelectors:
-        'app': 'web-show'
+        'app': 'example-app'
     delay:
       latency: '10ms'
     duration: '70s'
@@ -166,7 +166,7 @@ spec:
       namespaces:
         - default
       labelSelectors:
-        'app': 'web-show'
+        'app': 'example-app'
     startingDeadlineSeconds: 5
     delay:
       latency: '10ms'

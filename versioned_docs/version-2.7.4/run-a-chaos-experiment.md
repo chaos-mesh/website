@@ -42,13 +42,13 @@ To create a one-time Chaos experiment, you can use one of the following methods:
        namespaces:
          - default
        labelSelectors:
-         'app': 'web-show' # the label of the pod for chaos injection
+         'app': 'example-app' # the label of the pod for chaos injection
      delay:
        latency: '10ms'
      duration: '12s'
    ```
 
-   The above YAML example defines a network latency fault lasting for `12 seconds`, targeting applications with the `"app": "web-show"` tag under the `default` namespace. For more configuration information about the NetworkChaos experiment, refer to [Simulate network chaos](simulate-network-chaos-on-kubernetes.md).
+   The above YAML example defines a network latency fault lasting for `12 seconds`, targeting applications with the `"app": "example-app"` tag under the `default` namespace. For more configuration information about the NetworkChaos experiment, refer to [Simulate network chaos](simulate-network-chaos-on-kubernetes.md).
 
    To keep the network delay in effect until you pause or delete the experiment, omit `spec.duration` from this YAML. Apply the `NetworkChaos` resource directly.
 
@@ -93,7 +93,7 @@ To create this type of Chaos experiments, take the following steps:
          namespaces:
            - default
          labelSelectors:
-           'app': 'web-show'
+           'app': 'example-app'
        delay:
          latency: '10ms'
        duration: '12s'

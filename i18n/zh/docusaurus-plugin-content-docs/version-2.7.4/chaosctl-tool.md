@@ -55,7 +55,7 @@ chaosctl logs -t 100 # 打印所有组件的最后 100 行日志
 使用 `chaosctl debug` 命令可以查看调试信息。`chaosctl debug -h` 可以查看该功能的帮助信息和示例。使用此功能时，Chaosctl 需要与相应的 `chaos-daemon` 建立连接。如果你在部署 Chaos Mesh 时禁用了 TLS（默认启用），需要使用 `-i` 选项告知 Chaosctl 未使用 TLS。命令示例如下：
 
 ```bash
-./chaosctl debug -i networkchaos web-show-network-delay
+./chaosctl debug -i networkchaos network-delay
 ```
 
 目前，Chaosctl 只支持对 IOChaos、NetworkChaos 和 StressChaos 三类 Chaos 的调试。

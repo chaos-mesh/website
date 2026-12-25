@@ -55,7 +55,7 @@ chaosctl logs -t 100 # Print the last 100 lines of logs from all components
 To print debugging information, use the `chaosctl debug` command. To check the help information and examples of this feature, use the `chaosctl debug -h` command. When you are debugging, you need to make sure Chaosctl is connected to the corresponding `chaos-daemon`. If you disable TLS (enabled by default) when deploying Chaos Mesh, add the `-i` option to tell Chaosctl that TLS is not used. An example command is as follows:
 
 ```bash
-./chaosctl debug -i networkchaos web-show-network-delay
+./chaosctl debug -i networkchaos network-delay
 ```
 
 Currently, Chaosctl only supports the debugging of IOChaos, NetworkChaos, and StressChaos.

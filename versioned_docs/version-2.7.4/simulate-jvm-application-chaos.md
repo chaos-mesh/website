@@ -41,11 +41,11 @@ Your Linux kernel must be v4.1 or later.
 
 ## Create experiments using YAML files
 
-The following example shows the usage and effects of JVMChaos. The example specifies the return values of a method. The YAML files referred to in the following steps can be found in [examples/jvm](https://github.com/chaos-mesh/chaos-mesh/tree/master/examples/jvm). The default working directory for the following steps is also `examples/jvm`. The default namespace where Chaos Mesh is installed is `chaos-mesh`.
+This example changes the return value of a Java method. Run the commands from [examples/jvm](https://github.com/chaos-mesh/chaos-mesh/tree/v2.7.4/examples/jvm). The example assumes Chaos Mesh is installed in the `chaos-mesh` namespace.
 
 ### Step 1. Create the target application
 
-[Helloworld](https://github.com/WangXiangUSTC/byteman-example/tree/main/example.helloworld) is a simple Java application. In this section, this application is used as the target application that is to be tested. The target application is defined in `example/jvm/app.yaml` as follows:
+[Helloworld](https://github.com/WangXiangUSTC/byteman-example/tree/main/example.helloworld) is a simple Java application. In this section, this application is used as the target application that is to be tested. The target application is defined in `examples/jvm/app.yaml` as follows:
 
 ```yaml
 apiVersion: v1
@@ -74,7 +74,7 @@ spec:
 2. Build the application Pod:
 
    ```shell
-   kubectl apply -f app.yaml
+   kubectl -n helloworld apply -f app.yaml
    ```
 
 3. Execute `kubectl -n helloworld get pods`, and you are expected to find a pod named `helloworld` in the `helloworld` namespace.
@@ -140,7 +140,7 @@ You can see that `helloworld` outputs a line of `Hello World` every second, and 
 2. Inject JVMChaos with a specified value:
 
    ```shell
-   kubectl apply -f ./jvm-return-example.yaml
+   kubectl -n helloworld apply -f ./jvm-return-example.yaml
    ```
 
 3. Check the latest log of `helloworld`:

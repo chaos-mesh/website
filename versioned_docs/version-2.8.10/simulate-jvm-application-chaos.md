@@ -41,11 +41,11 @@ Your Linux kernel must be v4.1 or later.
 
 ## Create experiments using YAML files
 
-The following example shows the usage and effects of JVMChaos. The example specifies the return values of a method. The YAML files referred to in the following steps can be found in [examples/jvm](https://github.com/chaos-mesh/chaos-mesh/tree/master/examples/jvm). The default working directory for the following steps is also `examples/jvm`. The default namespace where Chaos Mesh is installed is `chaos-mesh`.
+This example changes the return value of a Java method. Run the commands from [examples/jvmchaos](https://github.com/chaos-mesh/chaos-mesh/tree/master/examples/jvmchaos). The example assumes Chaos Mesh is installed in the `chaos-mesh` namespace.
 
 ### Step 1. Create the target application
 
-[Helloworld](https://github.com/WangXiangUSTC/byteman-example/tree/main/example.helloworld) is a simple Java application. In this section, this application is used as the target application that is to be tested. The target application is defined in `example/jvm/app.yaml` as follows:
+[Helloworld](https://github.com/WangXiangUSTC/byteman-example/tree/main/example.helloworld) is a simple Java application. In this section, this application is used as the target application that is to be tested. The target application is defined in `examples/jvmchaos/app.yaml` as follows:
 
 ```yaml
 apiVersion: v1
@@ -53,6 +53,8 @@ kind: Pod
 metadata:
   name: helloworld
   namespace: helloworld
+  labels:
+    app: helloworld
 spec:
   containers:
     - name: helloworld
@@ -131,8 +133,8 @@ You can see that `helloworld` outputs a line of `Hello World` every second, and 
      returnValue: '9999'
      mode: all
      selector:
-       namespaces:
-         - helloworld
+       labelSelectors:
+         app: helloworld
    ```
 
    JVMChaos changes the return value of the `getnum` method to the number `9999`, which means that the number of each line in the `helloworld` output is set to `9999`.

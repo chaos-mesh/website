@@ -41,11 +41,11 @@ Linux 系统内核必须为 4.1 及以上版本。
 
 ## 使用 YAML 方式创建实验
 
-下面将以指定返回值为例，展示 JVMChaos 的使用方法与效果。以下内容中涉及的 YAML 文件均可在 [examples/jvm](https://github.com/chaos-mesh/chaos-mesh/tree/master/examples/jvm) 中找到，以下步骤默认的工作路径也是在 `examples/jvm` 中。 默认 Chaos Mesh 安装的命名空间为 `chaos-mesh`。
+本示例通过 JVMChaos 修改 Java 方法的返回值。请在 [examples/jvmchaos](https://github.com/chaos-mesh/chaos-mesh/tree/master/examples/jvmchaos) 目录下执行以下命令。示例假设 Chaos Mesh 安装在 `chaos-mesh` 命名空间中。
 
 ### 第 1 步：创建被测应用
 
-[Helloworld](https://github.com/WangXiangUSTC/byteman-example/tree/main/example.helloworld) 是一个简单的 Java 应用，此处作为被测应用。被测应用定义在 `example/jvm/app.yaml` 中，内容如下：
+[Helloworld](https://github.com/WangXiangUSTC/byteman-example/tree/main/example.helloworld) 是一个简单的 Java 应用，此处作为被测应用。被测应用定义在 `examples/jvmchaos/app.yaml` 中，内容如下：
 
 ```yaml
 apiVersion: v1
@@ -53,6 +53,8 @@ kind: Pod
 metadata:
   name: helloworld
   namespace: helloworld
+  labels:
+    app: helloworld
 spec:
   containers:
     - name: helloworld
@@ -131,8 +133,8 @@ kubectl -n helloworld logs -f helloworld
      returnValue: '9999'
      mode: all
      selector:
-       namespaces:
-         - helloworld
+       labelSelectors:
+         app: helloworld
    ```
 
    JVMChaos 将 `getnum` 方法的返回值修改为数字 `9999`，也就是让 `helloworld` 的每行输出的编号都设置为 `9999`。
