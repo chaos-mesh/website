@@ -61,7 +61,7 @@ NetworkChaos 用于模拟集群中网络故障的场景，目前支持以下几�
        namespaces:
          - default
        labelSelectors:
-         'app': 'web-show'
+         'app': 'example-app'
      delay:
        latency: '10ms'
        correlation: '100'

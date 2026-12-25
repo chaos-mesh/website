@@ -44,13 +44,13 @@ Chaos Mesh 采用创建时间是为了保证行为具有确定性。注入故障
        namespaces:
          - default
        labelSelectors:
-         'app': 'web-show' # the label of the pod for chaos injection
+         'app': 'example-app' # the label of the pod for chaos injection
      delay:
        latency: '10ms'
      duration: '12s'
    ```
 
-   示例 YAML 文件中定义了一个持续 `12s` 的网络延迟故障，实验目标是 `default namespace` 下带有 `"app": "web-show"` 标签的应用。关于网络故障的更多配置信息，请参考[模拟网络故障](simulate-network-chaos-on-kubernetes.md)。
+   示例 YAML 文件中定义了一个持续 `12s` 的网络延迟故障，实验目标是 `default namespace` 下带有 `"app": "example-app"` 标签的应用。关于网络故障的更多配置信息，请参考[模拟网络故障](simulate-network-chaos-on-kubernetes.md)。
 
    如果希望网络延迟持续到暂停或删除实验，请省略此 YAML 中的 `spec.duration`，直接创建 `NetworkChaos` 资源。
 
@@ -95,7 +95,7 @@ Chaos Mesh 提供 `Schedule` 对象，帮助创建定时混沌实验和循环混
          namespaces:
            - default
          labelSelectors:
-           'app': 'web-show'
+           'app': 'example-app'
        delay:
          latency: '10ms'
        duration: '12s'

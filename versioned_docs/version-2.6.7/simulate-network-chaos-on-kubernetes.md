@@ -63,7 +63,7 @@ To combine delay and packet loss, use one NetworkChaos experiment with `action: 
        namespaces:
          - default
        labelSelectors:
-         'app': 'web-show'
+         'app': 'example-app'
      delay:
        latency: '10ms'
        correlation: '100'
@@ -160,7 +160,7 @@ To combine delay and packet loss, use one NetworkChaos experiment with `action: 
        namespaces:
          - default
        labelSelectors:
-         'app': 'web-show'
+         'app': 'example-app'
      delay:
        latency: '10ms'
        correlation: '100'
