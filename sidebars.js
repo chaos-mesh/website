@@ -116,7 +116,12 @@ module.exports = {
     {
       type: 'category',
       label: 'Tools Integration',
-      items: ['integrate-chaos-mesh-into-github-actions', 'use-grafana-data-source', 'chaosctl-tool'],
+      items: [
+        'integrate-chaos-mesh-into-github-actions',
+        'integrate-chaos-mesh-with-jmeter',
+        'use-grafana-data-source',
+        'chaosctl-tool',
+      ],
     },
     {
       type: 'category',
